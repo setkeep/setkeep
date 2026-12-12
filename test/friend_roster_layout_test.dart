@@ -30,6 +30,11 @@ void main() {
           addTearDown(t.view.resetPhysicalSize);
           addTearDown(t.view.resetDevicePixelRatio);
           await t.runAsync(() async {
+            await (FontLoader('SetkeepNotoSansJP')..addFont(
+                  rootBundle.load('assets/fonts/SetkeepNotoSansJP.ttf'),
+                ))
+                .load();
+
             await (FontLoader('MaterialIcons')
                   ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
                 .load();

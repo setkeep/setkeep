@@ -17,8 +17,10 @@ void main() {
       expect(values[MuscleRegion.pectoralisMajor], 1);
       expect(values[MuscleRegion.latissimusDorsi], .9);
       expect(values[MuscleRegion.trapezius], .9);
+      expect(values[MuscleRegion.erectorSpinae], .9);
       expect(values[MuscleRegion.quadriceps], .4);
       expect(values[MuscleRegion.anteriorDeltoid], .3);
+      expect(values[MuscleRegion.lateralDeltoid], .3);
       expect(values[MuscleRegion.triceps], .25);
       expect(values[MuscleRegion.rectusAbdominis], .15);
     },

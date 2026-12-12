@@ -44,11 +44,7 @@ void main() {
                       'status': 'pending',
                     },
                   ];
-          } else if (path.endsWith(
-            upgraded
-                ? '/latest_updated_friend_workouts'
-                : '/latest_friend_workouts',
-          )) {
+          } else if (path.endsWith('/latest_friend_workouts')) {
             if (feedFails) request.response.statusCode = 404;
             body = feedFails
                 ? {'message': 'missing RPC', 'code': 'PGRST202'}
@@ -103,8 +99,8 @@ void main() {
         );
         final repo = FriendsRepository(client);
         final entries = await repo.roster();
-        expect(entries.map((e) => e.userId), ['a', 'b', 'c']);
-        expect(entries.first.displayName, 'Approved a');
+        expect(entries.map((e) => e.userId), ['b', 'a', 'c']);
+        expect(entries.first.displayName, 'Approved b');
         expect(entries.last.displayName, isNull);
         expect(entries.last.workout, isNull);
         expect(entries.first.updatedAt != null, upgraded);
@@ -117,7 +113,7 @@ void main() {
         if (upgraded) {
           expect(
             requests.last.queryParameters['select'],
-            isNot(contains('friend_profiles')),
+            contains('friend_profiles'),
           );
         }
         feedFails = true;

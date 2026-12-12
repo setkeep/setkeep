@@ -130,7 +130,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(FriendsTabPage), findsOneWidget);
       expectSelected(t, 3);
-      await t.tap(find.byTooltip('フレンド'));
+      await t.tap(find.byKey(const Key('friendManagementButton')));
       await t.pumpAndSettle();
       expect(find.byType(FriendsSettingsPage), findsOneWidget);
       await t.binding.handlePopRoute();

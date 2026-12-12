@@ -99,19 +99,8 @@ void main() {
     await t.tap(find.text('マイページ').last);
     await t.pumpAndSettle();
     expect(find.text('UI確認用'), findsOneWidget);
-    final profile = find
-        .ancestor(
-          of: find.byKey(const Key('profileDisplayName')),
-          matching: find.byType(Card),
-        )
-        .first;
-    expect(
-      find.descendant(
-        of: profile,
-        matching: find.byKey(const Key('accountButton')),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('accountButton')), findsNothing);
+    expect(find.byKey(const Key('trainingSettingsButton')), findsOneWidget);
     await capture('profile');
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox.shrink());

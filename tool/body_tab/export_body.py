@@ -18,6 +18,10 @@ mesh=human.data
 # Artist-editable landmarks: sternal/clavicular origins, insertions and muscle
 # bellies. Mirroring shares left/right topology. Curves avoid rectangular cuts.
 contours={
+# Original procedural outlines shared with exercise_forms/anatomy.py.
+# Priority reserves distinct side-shoulder and posterior paraspinal surfaces.
+'lateralDeltoid': [[(.227,1.412),(.27,1.397),(.299,1.355),(.275,1.297),(.25,1.32),(.223,1.38)]],
+'erectorSpinae': [[(.022,1.25),(.055,1.22),(.072,1.12),(.065,1.03),(.032,1.01),(.022,1.1)]],
 'pectoralisMajor': [[(.012,1.39),(.082,1.407),(.161,1.396),(.211,1.37),(.197,1.331),(.151,1.282),(.074,1.274),(.016,1.30)]],
 'anteriorDeltoid': [[(.173,1.403),(.223,1.418),(.269,1.393),(.29,1.347),(.277,1.307),(.257,1.286),(.231,1.334),(.205,1.375)]],
 'posteriorDeltoid': [[(.172,1.402),(.22,1.42),(.27,1.39),(.292,1.343),(.276,1.306),(.255,1.29),(.225,1.333),(.186,1.367)]],
@@ -64,10 +68,11 @@ def inside(x,z,shape):
   a=b
  return hit
 front={'pectoralisMajor','anteriorDeltoid','biceps','rectusAbdominis','obliques','quadriceps','adductors'}
-back={'posteriorDeltoid','triceps','trapezius','latissimusDorsi','gluteus','hamstrings','calves'}
+back={'posteriorDeltoid','triceps','trapezius','latissimusDorsi','gluteus','hamstrings','calves','erectorSpinae'}
 def region_at(c):
  x,y,z=abs(c.x),c.y,c.z
  for name,polys in shapes.items():
+  if name=='lateralDeltoid' and abs(y)>.032:continue
   if name=='forearms' and (x>.456 or z<1.033):continue
   if name in front and y> (-.018 if z>1.0 and x<.21 else .015):continue
   if name in back and y< (.022 if x<.23 else .002):continue

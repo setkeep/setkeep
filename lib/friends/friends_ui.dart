@@ -1,3 +1,4 @@
+import '../design/setkeep_reference_type.dart';
 import '../design/workout_month_calendar.dart';
 
 import 'dart:async';
@@ -37,8 +38,51 @@ WorkoutRecord socialWorkout(Map<String, dynamic> row) =>
     WorkoutRecord.fromJson({
       'date': sharedWorkoutDate(row).toIso8601String(),
       'durationSeconds': row['duration_seconds'],
+      'gymName': _sharedGymName(row['shared_gym_name']),
       'sets': row['sets'],
     });
+
+String? _sharedGymName(Object? value) {
+  if (value is! String || value.trim().isEmpty) return null;
+  return value.trim();
+}
+
+class _FriendGymName extends StatelessWidget {
+  const _FriendGymName(this.name);
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    const color = Color(0xFF101418);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Icon(Icons.location_on_outlined, size: 14, color: color),
+          const SizedBox(width: 4),
+          Flexible(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFFC7F36B).withValues(alpha: .42),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                child: Text(
+                  name,
+                  style: SetkeepReferenceType.regular(11, color: color),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 String friendName(Map<String, dynamic> row) =>
     (row['friend_profiles'] as Map?)?['display_name'] as String? ?? 'Friend';
 String dateLabel(WorkoutRecord w) =>
@@ -176,13 +220,22 @@ class _FriendsSectionState extends State<FriendsSection>
         children: [
           Expanded(
             child: Text(
-              label(context, 'フレンドのトレーニング', 'Friends’ workouts'),
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              label(context, 'トレーニング記録', 'Workout records'),
+              style: SetkeepReferenceType.heavy(17),
             ),
           ),
-          IconButton(
-            tooltip: label(context, 'フレンド', 'Friends'),
-            icon: const Icon(Icons.people_outline),
+          FilledButton.icon(
+            key: const Key('friendManagementButton'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFC7F36B),
+              foregroundColor: const Color(0xFF101820),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            icon: const Icon(Icons.people_alt_rounded, size: 19),
+            label: Text(
+              label(context, '追加と管理', 'Add & manage'),
+              style: SetkeepReferenceType.strong(14),
+            ),
             onPressed: repo == null
                 ? null
                 : () async {
@@ -199,6 +252,7 @@ class _FriendsSectionState extends State<FriendsSection>
           ),
         ],
       ),
+      const SizedBox(height: 8),
       if (loading)
         Column(
           children: [
@@ -232,76 +286,105 @@ class _FriendsSectionState extends State<FriendsSection>
         key: _cardsKey,
         children: [
           for (final entry in entries)
-            Card(
-              key: ValueKey('friendCard-${entry.userId}'),
-              margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                leading: FriendAvatar(repository: repo, path: entry.avatarPath),
-                title: Text(
-                  entry.displayName?.trim().isNotEmpty == true
-                      ? entry.displayName!
-                      : label(context, 'フレンド', 'Friend'),
-                ),
-                subtitle: entry.workout == null
-                    ? Text(
-                        entry.workoutsFailed
-                            ? label(
-                                context,
-                                '共有記録を読み込めませんでした',
-                                'Could not load shared workouts',
-                              )
-                            : label(
-                                context,
-                                '共有された記録はまだありません',
-                                'No shared workouts yet',
+            Builder(
+              builder: (context) {
+                final row = entry.workout;
+                final workout = row == null ? null : socialWorkout(row);
+                return Card(
+                  key: ValueKey('friendCard-${entry.userId}'),
+                  color: Colors.white,
+                  elevation: 0,
+                  surfaceTintColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    leading: FriendAvatar(
+                      repository: repo,
+                      path: entry.avatarPath,
+                      radius: 27,
+                    ),
+                    title: Text(
+                      entry.displayName?.trim().isNotEmpty == true
+                          ? entry.displayName!
+                          : label(context, 'フレンド', 'Friend'),
+                      style: SetkeepReferenceType.heavy(16),
+                    ),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: workout == null
+                          ? Text(
+                              entry.workoutsFailed
+                                  ? label(
+                                      context,
+                                      '共有記録を読み込めませんでした',
+                                      'Could not load shared workouts',
+                                    )
+                                  : label(
+                                      context,
+                                      '共有された記録はまだありません',
+                                      'No shared workouts yet',
+                                    ),
+                            )
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.calendar_today_outlined,
+                                      size: 14,
+                                    ),
+                                    Text(
+                                      dateLabel(workout),
+                                      style: SetkeepReferenceType.regular(13),
+                                    ),
+                                    Text(
+                                      '${workout.sets.where((set) => set.recordType.usesSets).length}${label(context, 'セット', ' sets')}',
+                                      style: SetkeepReferenceType.regular(13),
+                                    ),
+                                    if (repo?.commentsEnabled == true)
+                                      Text(
+                                        '${label(context, 'コメント', 'Comments')} ${(row?['friend_comments'] as List?)?.length ?? 0}',
+                                        style: SetkeepReferenceType.regular(12),
+                                      ),
+                                  ],
+                                ),
+                                if (workout.gymName case final name?)
+                                  _FriendGymName(name),
+                              ],
+                            ),
+                    ),
+                    trailing: row == null
+                        ? null
+                        : const Icon(Icons.chevron_right_rounded),
+                    onTap: row == null
+                        ? null
+                        : () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => FriendActivityPage(
+                                  repository: repo!,
+                                  owner: entry.userId,
+                                  selectedId: row['id'] as String,
+                                ),
                               ),
-                      )
-                    : Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Wrap(
-                          spacing: 10,
-                          runSpacing: 4,
-                          children: [
-                            Text(dateLabel(socialWorkout(entry.workout!))),
-                            Text(
-                              '${socialWorkout(entry.workout!).exerciseNames.length} ${label(context, '種目', 'exercises')}',
-                            ),
-                            Text(
-                              '${socialWorkout(entry.workout!).sets.where((set) => set.recordType.usesSets).length} ${label(context, 'セット', 'sets')}',
-                            ),
-                            for (final metric in socialWorkout(
-                              entry.workout!,
-                            ).summaryLabel.split(' ・ '))
-                              if (metric.endsWith(' kg') ||
-                                  metric ==
-                                      socialWorkout(entry.workout!)
-                                          .durationLabel)
-                                Text(metric),
-                            if (repo?.commentsEnabled == true)
-                              Text(
-                                '${label(context, 'コメント', 'Comments')} ${(entry.workout!['friend_comments'] as List?)?.length ?? 0}',
-                              ),
-                          ],
-                        ),
-                      ),
-                trailing: entry.workout == null
-                    ? null
-                    : const Icon(Icons.chevron_right),
-                onTap: entry.workout == null
-                    ? null
-                    : () async {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => FriendActivityPage(
-                              repository: repo!,
-                              owner: entry.userId,
-                              selectedId: entry.workout!['id'] as String,
-                            ),
-                          ),
-                        );
-                        await refresh();
-                      },
-              ),
+                            );
+                            if (mounted) await refresh();
+                          },
+                  ),
+                );
+              },
             ),
         ],
       ),
@@ -423,40 +506,46 @@ class _FriendsSettingsPageState extends State<FriendsSettingsPage>
     }
   }
 
-  Future<bool?> consent(String ja, String en) => showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(label(context, ja, en)),
-      content: Text(
-        label(
-          context,
-          '相互承認したフレンドと、このアカウントで記録したトレーニングの日時・種目・セット・所要時間を共有します。以前から端末にある記録は自動で追加共有しません。場所・メモ・体重は共有しません。',
-          'Share this account’s workout dates, exercises, sets and duration with mutually approved friends. Earlier records on this device are not automatically added. Locations, notes and body weight stay private.',
+  Future<bool?> consent(String ja, String en, {required bool withGym}) =>
+      showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(label(context, ja, en)),
+          content: Text(
+            label(
+              context,
+              withGym
+                  ? '相互承認したフレンドに記録の日時・種目・セット・所要時間を共有します。承認した時刻より後の新しい記録には、登録済み店舗の名前も表示します。承認前のジム名・自宅・カスタム場所・メモ・体重は公開しません。'
+                  : '相互承認したフレンドと、このアカウントで記録したトレーニングの日時・種目・セット・所要時間を共有します。以前から端末にある記録は自動で追加共有しません。場所・メモ・体重は共有しません。',
+              withGym
+                  ? 'Mutually approved friends can see workout dates, exercises, sets and duration. Listed gym names are shown only on new workouts recorded after approval. Earlier gym names, home, custom places, notes and body weight are not shared.'
+                  : 'Share this account’s workout dates, exercises, sets and duration with mutually approved friends. Earlier records on this device are not automatically added. Locations, notes and body weight stay private.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(label(context, 'キャンセル', 'Cancel')),
+            ),
+            FilledButton(
+              key: const Key('consentFriendsSharing'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(label(context, '確認して続ける', 'Confirm and continue')),
+            ),
+          ],
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(label(context, 'キャンセル', 'Cancel')),
-        ),
-        FilledButton(
-          key: const Key('consentFriendsSharing'),
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(label(context, '確認して続ける', 'Confirm and continue')),
-        ),
-      ],
-    ),
-  );
+      );
   Future<void> connect(
-    Future<void> Function() action,
+    Future<void> Function(bool) action,
     String ja,
     String en,
   ) async {
-    if (await consent(ja, en) != true || !mounted) return;
+    final withGym = widget.repository.supportsGymRelationshipScope;
+    if (await consent(ja, en, withGym: withGym) != true || !mounted) return;
     await run(() async {
       await widget.repository.acknowledgeMutualSharing();
       if (!_sameViewer) throw StateError('Account changed');
-      await action();
+      await action(withGym);
       await widget.repository.publish(
         widget.history.map((w) => w.toJson()).toList(),
       );
@@ -490,8 +579,12 @@ class _FriendsSettingsPageState extends State<FriendsSettingsPage>
     }
     final friend = target?['display_name'] as String?;
     await connect(
-      () async {
-        await widget.repository.request(value);
+      (withGym) async {
+        if (withGym) {
+          await widget.repository.requestWithGymScope(value);
+        } else {
+          await widget.repository.request(value);
+        }
         await FriendInviteStore.consume(value);
         code.clear();
         if (mounted) setState(() => preview = null);
@@ -503,18 +596,54 @@ class _FriendsSettingsPageState extends State<FriendsSettingsPage>
     );
   }
 
+  ({String menu, String title, String prompt, String confirm}) _removeCopy(
+    BuildContext context,
+    Map<String, dynamic> item,
+  ) {
+    final name = item['friend_name'];
+    if (item['status'] == 'accepted') {
+      return (
+        menu: label(context, '解除', 'Remove'),
+        title: label(context, 'フレンド解除', 'Remove friend'),
+        prompt: label(
+          context,
+          '$name とのフレンド関係を解除しますか？',
+          'Remove $name from your friends?',
+        ),
+        confirm: label(context, '解除する', 'Remove'),
+      );
+    }
+    if (item['requester'] == widget.repository.userId) {
+      return (
+        menu: label(context, '申請を取り消す', 'Cancel request'),
+        title: label(context, 'フレンド申請の取り消し', 'Cancel friend request'),
+        prompt: label(
+          context,
+          '$name へのフレンド申請を取り消しますか？',
+          'Cancel your friend request to $name?',
+        ),
+        confirm: label(context, '取り消す', 'Cancel request'),
+      );
+    }
+    return (
+      menu: label(context, '申請を拒否する', 'Decline request'),
+      title: label(context, 'フレンド申請の拒否', 'Decline friend request'),
+      prompt: label(
+        context,
+        '$name からのフレンド申請を拒否しますか？',
+        'Decline the friend request from $name?',
+      ),
+      confirm: label(context, '拒否する', 'Decline'),
+    );
+  }
+
   Future<void> remove(Map<String, dynamic> item) async {
+    final copy = _removeCopy(context, item);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(label(context, 'フレンド解除・申請取消', 'Remove / cancel')),
-        content: Text(
-          label(
-            context,
-            '${item['friend_name']} とのつながりを解除しますか？',
-            'Remove your connection with ${item['friend_name']}?',
-          ),
-        ),
+        title: Text(copy.title),
+        content: Text(copy.prompt),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -522,7 +651,7 @@ class _FriendsSettingsPageState extends State<FriendsSettingsPage>
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(label(context, '解除する', 'Remove')),
+            child: Text(copy.confirm),
           ),
         ],
       ),
@@ -543,10 +672,8 @@ class _FriendsSettingsPageState extends State<FriendsSettingsPage>
     ),
     child: child,
   );
-  Widget heading(String ja, String en) => Text(
-    label(context, ja, en),
-    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
-  );
+  Widget heading(String ja, String en) =>
+      Text(label(context, ja, en), style: SetkeepReferenceType.heavy(20));
   @override
   Widget build(BuildContext context) {
     final shortCode = invite != null && invite!.length == 8;
@@ -556,278 +683,282 @@ class _FriendsSettingsPageState extends State<FriendsSettingsPage>
     final pending = connections
         .where((c) => c['status'] != 'accepted')
         .toList();
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F5F0),
-      appBar: AppBar(
-        title: Text(
-          label(context, 'フレンド', 'Friends'),
-          style: const TextStyle(fontWeight: FontWeight.w800),
+    return SetkeepReferenceTypeScope(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F5F0),
+        appBar: AppBar(
+          centerTitle: true,
+          title: Text(
+            label(context, 'フレンド管理', 'Manage friends'),
+            style: SetkeepReferenceType.subpageTitle,
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () => run(load),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20),
-            children: [
-              if (busy) const LinearProgressIndicator(),
-              card(
-                color: const Color(0xFFC7F36B),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    heading('フレンドを招待', 'Invite a friend'),
-                    const SizedBox(height: 8),
-                    Text(
-                      label(
-                        context,
-                        'リンクを送って、記録を共有',
-                        'Send a link and share workouts',
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF101820),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                        ),
-                        onPressed: busy || invite == null
-                            ? null
-                            : () async {
-                                final box =
-                                    context.findRenderObject() as RenderBox?;
-                                try {
-                                  await SharePlus.instance.share(
-                                    ShareParams(
-                                      text:
-                                          'SETKEEP\n${FriendInviteLink.url(invite!)}',
-                                      sharePositionOrigin: box == null
-                                          ? null
-                                          : box.localToGlobal(Offset.zero) &
-                                                box.size,
-                                    ),
-                                  );
-                                } catch (_) {
-                                  message(
-                                    '招待を共有できませんでした',
-                                    'Could not share invite',
-                                  );
-                                }
-                              },
-                        icon: const Icon(Icons.ios_share),
-                        label: Text(
-                          label(context, '招待リンクを共有', 'Share invite link'),
-                        ),
-                      ),
-                    ),
-                    if (!FriendInviteLink.supportsPublicLinks) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        label(
-                          context,
-                          '現在はインストール済みのアプリで開くリンクです。HTTPS招待ページは準備中です。',
-                          'This link opens an installed app. The HTTPS invite page is being prepared.',
-                        ),
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ],
-                    const Divider(height: 28),
-                    Text(label(context, 'あなたの招待コード', 'Your invite code')),
-                    if (shortCode)
-                      Wrap(
-                        spacing: 12,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          SelectableText(
-                            invite!,
-                            style: const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1,
+        body: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: () => run(load),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              children: [
+                if (busy) const LinearProgressIndicator(),
+                card(
+                  color: const Color(0xFFC7F36B),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      heading('フレンドを招待', 'Invite a friend'),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF101820),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onPressed: busy || invite == null
+                              ? null
+                              : () async {
+                                  final box =
+                                      context.findRenderObject() as RenderBox?;
+                                  try {
+                                    await SharePlus.instance.share(
+                                      ShareParams(
+                                        text:
+                                            'SETKEEP\n${FriendInviteLink.url(invite!)}',
+                                        sharePositionOrigin: box == null
+                                            ? null
+                                            : box.localToGlobal(Offset.zero) &
+                                                  box.size,
+                                      ),
+                                    );
+                                  } catch (_) {
+                                    message(
+                                      '招待を共有できませんでした',
+                                      'Could not share invite',
+                                    );
+                                  }
+                                },
+                          icon: const Icon(Icons.ios_share),
+                          label: Text(
+                            label(context, '招待リンクを共有', 'Share invite link'),
+                            style: SetkeepReferenceType.regular(
+                              13,
+                              color: Colors.white,
                             ),
                           ),
-                          TextButton.icon(
-                            onPressed: busy
-                                ? null
-                                : () async {
-                                    await Clipboard.setData(
-                                      ClipboardData(text: invite!),
-                                    );
-                                    message('コピーしました', 'Copied');
-                                  },
-                            icon: const Icon(Icons.copy),
-                            label: Text(label(context, 'コピー', 'Copy')),
-                          ),
-                        ],
-                      )
-                    else
-                      Text(
-                        label(
-                          context,
-                          '短い招待コードはサーバー更新後に利用できます。リンクで招待してください。',
-                          'Short invite codes need the server update. Share the link instead.',
-                        ),
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    heading('コードから追加', 'Add by code'),
-                    const SizedBox(height: 8),
-                    Text(label(context, '相手の招待コード', 'Friend’s invite code')),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: code,
-                      enabled: !busy,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      onChanged: (_) => setState(() => preview = null),
-                      decoration: InputDecoration(
-                        hintText: label(
-                          context,
-                          '招待コード・リンクを入力',
-                          'Enter invite code or link',
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                    ),
-                    if (preview != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text(
+                      if (!FriendInviteLink.supportsPublicLinks) ...[
+                        const SizedBox(height: 8),
+                        Text(
                           label(
                             context,
-                            '招待相手：${preview!['display_name']}',
-                            'Invited by ${preview!['display_name']}',
+                            '現在はインストール済みのアプリで開くリンクです。HTTPS招待ページは準備中です。',
+                            'This link opens an installed app. The HTTPS invite page is being prepared.',
+                          ),
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ],
+                      const Divider(height: 28),
+                      Text(label(context, 'あなたの招待コード', 'Your invite code')),
+                      if (shortCode)
+                        Wrap(
+                          spacing: 12,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            SelectableText(
+                              invite!,
+                              style: SetkeepReferenceType.heavy(24)
+                                  .copyWith(letterSpacing: 1),
+                            ),
+                            TextButton.icon(
+                              onPressed: busy
+                                  ? null
+                                  : () async {
+                                      await Clipboard.setData(
+                                        ClipboardData(text: invite!),
+                                      );
+                                      message('コピーしました', 'Copied');
+                                    },
+                              icon: const Icon(Icons.copy),
+                              label: Text(label(context, 'コピー', 'Copy')),
+                            ),
+                          ],
+                        )
+                      else
+                        Text(
+                          label(
+                            context,
+                            '短い招待コードはサーバー更新後に利用できます。リンクで招待してください。',
+                            'Short invite codes need the server update. Share the link instead.',
+                          ),
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      heading('コードから追加', 'Add by code'),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: code,
+                        enabled: !busy,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        onChanged: (_) => setState(() => preview = null),
+                        decoration: InputDecoration(
+                          hintStyle: SetkeepReferenceType.regular(14),
+                          hintText: label(
+                            context,
+                            '招待コード・リンクを入力',
+                            'Enter invite code or link',
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF101820),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                      if (preview != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(
+                            label(
+                              context,
+                              '招待相手：${preview!['display_name']}',
+                              'Invited by ${preview!['display_name']}',
+                            ),
+                          ),
                         ),
-                        onPressed: busy || !loaded ? null : request,
-                        child: Text(label(context, 'フレンド申請', 'Send request')),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF101820),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onPressed: busy || !loaded ? null : request,
+                          child: Text(
+                            label(context, 'フレンド申請', 'Send request'),
+                            style: SetkeepReferenceType.regular(
+                              13,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              for (final group in [pending, approved])
-                if (group.isNotEmpty || identical(group, approved)) ...[
-                  card(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        heading(
-                          identical(group, approved)
-                              ? 'フレンド ${group.length}'
-                              : '申請 ${group.length}',
-                          identical(group, approved)
-                              ? 'Friends ${group.length}'
-                              : 'Requests ${group.length}',
-                        ),
-                        const Divider(height: 24),
-                        if (group.isEmpty)
-                          Text(label(context, 'フレンドはまだいません', 'No friends yet')),
-                        for (final item in group)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            child: Row(
-                              children: [
-                                FriendAvatar(
-                                  repository: widget.repository,
-                                  path: item['avatar_path'] as String?,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item['friend_name'] as String,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w800,
+                const SizedBox(height: 16),
+                for (final group in [pending, approved])
+                  if (group.isNotEmpty || identical(group, approved)) ...[
+                    card(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          heading(
+                            identical(group, approved)
+                                ? 'フレンド ${group.length}'
+                                : '申請 ${group.length}',
+                            identical(group, approved)
+                                ? 'Friends ${group.length}'
+                                : 'Requests ${group.length}',
+                          ),
+                          const Divider(height: 24),
+                          if (group.isEmpty)
+                            Text(
+                              label(context, 'フレンドはまだいません', 'No friends yet'),
+                            ),
+                          for (final item in group)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Row(
+                                children: [
+                                  FriendAvatar(
+                                    repository: widget.repository,
+                                    path: item['avatar_path'] as String?,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item['friend_name'] as String,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                          ),
                                         ),
-                                      ),
-                                      Text(
-                                        label(
-                                          context,
-                                          item['status'] == 'accepted'
-                                              ? '承認済み'
-                                              : '承認待ち',
-                                          item['status'] == 'accepted'
-                                              ? 'Approved'
-                                              : 'Pending',
+                                        Text(
+                                          label(
+                                            context,
+                                            item['status'] == 'accepted'
+                                                ? '承認済み'
+                                                : '承認待ち',
+                                            item['status'] == 'accepted'
+                                                ? 'Approved'
+                                                : 'Pending',
+                                          ),
+                                          style: const TextStyle(
+                                            color: Colors.grey,
+                                          ),
                                         ),
-                                        style: const TextStyle(
-                                          color: Colors.grey,
+                                      ],
+                                    ),
+                                  ),
+                                  if (item['status'] == 'pending' &&
+                                      item['recipient'] ==
+                                          widget.repository.userId)
+                                    IconButton(
+                                      tooltip: label(context, '承認', 'Accept'),
+                                      icon: const Icon(Icons.check),
+                                      onPressed: busy
+                                          ? null
+                                          : () => connect(
+                                              (withGym) => withGym
+                                                  ? widget.repository
+                                                        .acceptWithGymScope(
+                                                          item['id'] as String,
+                                                        )
+                                                  : widget.repository.accept(
+                                                      item['id'] as String,
+                                                    ),
+                                              '${item['friend_name']} の申請を承認',
+                                              'Accept ${item['friend_name']}',
+                                            ),
+                                    ),
+                                  PopupMenuButton<String>(
+                                    tooltip: label(context, 'その他', 'More'),
+                                    enabled: !busy,
+                                    onSelected: (_) => remove(item),
+                                    itemBuilder: (_) => [
+                                      PopupMenuItem(
+                                        value: 'remove',
+                                        child: Text(
+                                          _removeCopy(context, item).menu,
                                         ),
                                       ),
                                     ],
+                                    icon: const Icon(Icons.more_horiz),
                                   ),
-                                ),
-                                if (item['status'] == 'pending' &&
-                                    item['recipient'] ==
-                                        widget.repository.userId)
-                                  IconButton(
-                                    tooltip: label(context, '承認', 'Accept'),
-                                    icon: const Icon(Icons.check),
-                                    onPressed: busy
-                                        ? null
-                                        : () => connect(
-                                            () => widget.repository.accept(
-                                              item['id'] as String,
-                                            ),
-                                            '${item['friend_name']} の申請を承認',
-                                            'Accept ${item['friend_name']}',
-                                          ),
-                                  ),
-                                PopupMenuButton<String>(
-                                  tooltip: label(context, 'その他', 'More'),
-                                  enabled: !busy,
-                                  onSelected: (_) => remove(item),
-                                  itemBuilder: (_) => [
-                                    PopupMenuItem(
-                                      value: 'remove',
-                                      child: Text(
-                                        label(
-                                          context,
-                                          '解除・申請取消',
-                                          'Remove / cancel',
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  icon: const Icon(Icons.more_horiz),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-            ],
+                    const SizedBox(height: 16),
+                  ],
+              ],
+            ),
           ),
         ),
       ),
@@ -980,7 +1111,7 @@ class _FriendActivityPageState extends State<FriendActivityPage>
           !_notificationOpened) {
         _notificationOpened = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) unawaited(openComments(current));
+          if (mounted) unawaited(openComments(current, modal: false));
         });
       }
     }
@@ -1015,26 +1146,56 @@ class _FriendActivityPageState extends State<FriendActivityPage>
     }
   }
 
-  Future<void> openComments(Map<String, dynamic> row) async {
+  Future<void> openComments(
+    Map<String, dynamic> row, {
+    bool modal = true,
+  }) async {
     if (!widget.repository.commentsEnabled) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => WorkoutCommentsPage(
-          repository: widget.repository,
-          workoutId: row['id'] as String,
-          ownerId: widget.owner,
-          commentNotificationId: row['id'] == widget.selectedId
-              ? widget.commentNotificationId
-              : null,
-          notificationRepository: widget.notificationRepository,
-          onCommentViewed: widget.onCommentViewed,
-        ),
-      ),
+    final page = WorkoutCommentsPage(
+      repository: widget.repository,
+      workoutId: row['id'] as String,
+      ownerId: widget.owner,
+      commentNotificationId: !modal && row['id'] == widget.selectedId
+          ? widget.commentNotificationId
+          : null,
+      notificationRepository: widget.notificationRepository,
+      onCommentViewed: widget.onCommentViewed,
+      sheetPresentation: modal,
     );
+    if (modal) {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        clipBehavior: Clip.antiAlias,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        ),
+        builder: (sheetContext) => FractionallySizedBox(
+          heightFactor: MediaQuery.viewInsetsOf(sheetContext).bottom > 0
+              ? 1
+              : .83,
+          child: page,
+        ),
+      );
+    } else {
+      await Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => page));
+    }
     if (mounted) await run(load);
   }
 
-  List<Widget> _dayRecordDetails(Map<String, dynamic> row) {
+  ButtonStyle _recordReactionStyle() => TextButton.styleFrom(
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    minimumSize: const Size(0, 48),
+    maximumSize: const Size(double.infinity, double.infinity),
+    textStyle: SetkeepReferenceType.strong(13),
+  );
+
+  List<Widget> _dayRecordDetails(
+    Map<String, dynamic> row, {
+    required bool showGym,
+  }) {
     final workout = socialWorkout(row);
     final id = row['id'] as String;
     final likes = (row['friend_likes'] as List?) ?? [];
@@ -1045,39 +1206,57 @@ class _FriendActivityPageState extends State<FriendActivityPage>
         ? comments.length
         : ((row['friend_comments'] as List?) ?? []).length;
     return [
+      if (showGym && workout.gymName != null) _FriendGymName(workout.gymName!),
       for (final group in workout.exerciseGroups.values)
         WorkoutDetailExerciseCard(sets: group, showCompletionChecks: false),
       Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
+        spacing: 6,
         children: [
-          TextButton.icon(
-            key: ValueKey('friendLike-$id'),
-            onPressed: busy
-                ? null
-                : () => run(() async {
-                    await widget.repository.like(id, !liked);
-                    await load();
-                  }),
-            icon: Icon(
-              liked ? Icons.favorite : Icons.favorite_border,
-              color: liked ? const Color(0xFFC7F36B) : null,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: TextButton.icon(
+                  key: ValueKey('friendLike-$id'),
+                  style: _recordReactionStyle(),
+                  onPressed: busy
+                      ? null
+                      : () => run(() async {
+                          await widget.repository.like(id, !liked);
+                          await load();
+                        }),
+                  icon: Icon(
+                    liked ? Icons.favorite : Icons.favorite_border,
+                    size: 18,
+                    color: liked ? const Color(0xFFC7F36B) : null,
+                  ),
+                  label: Text(
+                    '${label(context, 'いいね', 'Like')} ${likes.length}',
+                    softWrap: false,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              LikeAvatarStrip(
+                repository: widget.repository,
+                likes: dayLikerPhotos[id] ?? [],
+              ),
+            ],
+          ),
+          if (widget.repository.commentsEnabled)
+            TextButton.icon(
+              key: ValueKey('openWorkoutComments-$id'),
+              style: _recordReactionStyle(),
+              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+              label: Text(
+                '${label(context, 'コメント', 'Comments')} $commentCount',
+                softWrap: false,
+              ),
+              onPressed: busy ? null : () => openComments(row),
             ),
-            label: Text('${label(context, 'いいね', 'Like')} ${likes.length}'),
-          ),
-          LikeAvatarStrip(
-            repository: widget.repository,
-            likes: dayLikerPhotos[id] ?? [],
-          ),
         ],
       ),
-      if (widget.repository.commentsEnabled)
-        OutlinedButton.icon(
-          key: ValueKey('openWorkoutComments-$id'),
-          icon: const Icon(Icons.chat_bubble_outline),
-          label: Text('${label(context, 'コメント', 'Comments')} $commentCount'),
-          onPressed: busy ? null : () => openComments(row),
-        ),
       const SizedBox(height: 22),
     ];
   }
@@ -1105,126 +1284,181 @@ class _FriendActivityPageState extends State<FriendActivityPage>
                   (workout.durationSeconds > 0 ? workout.durationSeconds : 0),
             ),
           );
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          rows.isEmpty
-              ? label(context, 'フレンド', 'Friend')
-              : friendName(rows.first),
+    return SetkeepReferenceTypeScope(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5F1),
+        appBar: AppBar(
+          centerTitle: true,
+          scrolledUnderElevation: 0,
+          title: Text(
+            label(context, 'フレンドの記録', 'Friend’s record'),
+            style: SetkeepReferenceType.subpageTitle,
+          ),
         ),
-      ),
-      body: SafeArea(
-        top: false,
-        child: RefreshIndicator(
-          onRefresh: () => run(load),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20),
-            children: [
-              if (busy) const LinearProgressIndicator(),
-              if (!busy && rows.isEmpty)
-                Text(label(context, '公開トレーニングはありません', 'No visible workouts')),
-              if (rows.isNotEmpty)
-                FriendProfilePhoto(
-                  onClosed: () => run(load),
-                  repository: widget.repository,
-                  owner: widget.owner,
-                  path:
-                      (rows.first['friend_profiles'] as Map?)?['avatar_path']
-                          as String?,
+        body: SafeArea(
+          top: false,
+          child: RefreshIndicator(
+            onRefresh: () => run(load),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              children: [
+                if (busy) const LinearProgressIndicator(),
+                if (!busy && rows.isEmpty)
+                  Text(label(context, '公開トレーニングはありません', 'No visible workouts')),
+                if (rows.isNotEmpty)
+                  Row(
+                    children: [
+                      FriendProfilePhoto(
+                        radius: 34,
+                        onClosed: () => run(load),
+                        repository: widget.repository,
+                        owner: widget.owner,
+                        path:
+                            (rows.first['friend_profiles']
+                                    as Map?)?['avatar_path']
+                                as String?,
+                      ),
+                      const SizedBox(width: 13),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              friendName(rows.first),
+                              style: SetkeepReferenceType.heavy(21),
+                            ),
+                            const SizedBox(height: 4),
+                            OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => Scaffold(
+                                    appBar: AppBar(
+                                      title: Text(friendName(rows.first)),
+                                    ),
+                                    body: BodyMapPage(
+                                      history: rows.map(socialWorkout).toList(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.accessibility_new, size: 17),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      label(
+                                        context,
+                                        '筋肉ヒートマップ',
+                                        'Muscle heatmap',
+                                      ),
+                                      style: SetkeepReferenceType.strong(13),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 18,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: label(context, '前の月', 'Previous month'),
+                      onPressed: busy ? null : () => _moveMonth(-1),
+                      icon: const Icon(Icons.chevron_left_rounded),
+                    ),
+                    Expanded(
+                      child: Text(
+                        label(
+                          context,
+                          '${_visibleMonth.year}年 ${_visibleMonth.month}月',
+                          '${_visibleMonth.year}/${_visibleMonth.month}',
+                        ),
+                        textAlign: TextAlign.center,
+                        style: SetkeepReferenceType.heavy(21),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: label(context, '次の月', 'Next month'),
+                      onPressed: busy ? null : () => _moveMonth(1),
+                      icon: const Icon(Icons.chevron_right_rounded),
+                    ),
+                  ],
                 ),
-              if (rows.isNotEmpty)
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.accessibility_new),
-                  label: Text(label(context, '筋肉ヒートマップ', 'Muscle heatmap')),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => Scaffold(
-                        appBar: AppBar(title: Text(friendName(rows.first))),
-                        body: BodyMapPage(
-                          history: rows.map(socialWorkout).toList(),
+                const SizedBox(height: 12),
+                WorkoutMonthCalendar(
+                  referenceTypography: true,
+                  visibleMonth: _visibleMonth,
+                  selectedDay: _selectedDay,
+                  recordedDates: rows.map(
+                    (r) => socialWorkout(r).date.toLocal(),
+                  ),
+                  onSelectDay: (date, _) {
+                    if (busy) return;
+                    setState(() {
+                      _selectedDay = date;
+                      selected = null;
+                      comments = [];
+                    });
+                    run(load);
+                  },
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  _selectedDay == null
+                      ? label(context, '日付を選択してください', 'Select a day')
+                      : label(
+                          context,
+                          '${_selectedDay!.month}月${_selectedDay!.day}日の記録',
+                          'Workouts on ${_selectedDay!.month}/${_selectedDay!.day}',
+                        ),
+                  style: SetkeepReferenceType.heavy(17),
+                ),
+                if (_selectedDay != null && shownRows.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Center(
+                      child: Text(
+                        label(
+                          context,
+                          'この日の記録はありません',
+                          'No workouts on this day',
                         ),
                       ),
                     ),
                   ),
-                ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: label(context, '前の月', 'Previous month'),
-                    onPressed: busy ? null : () => _moveMonth(-1),
-                    icon: const Icon(Icons.chevron_left_rounded),
+                if (dayWorkout != null) ...[
+                  if (dayWorkouts.length == 1 &&
+                      dayWorkouts.single.gymName != null)
+                    _FriendGymName(dayWorkouts.single.gymName!),
+                  const SizedBox(height: 10),
+                  WorkoutDetailSummary(
+                    workout: dayWorkout,
+                    alwaysShowDuration: true,
                   ),
-                  Expanded(
-                    child: Text(
-                      label(
-                        context,
-                        '${_visibleMonth.year}年 ${_visibleMonth.month}月',
-                        '${_visibleMonth.year}/${_visibleMonth.month}',
-                      ),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: label(context, '次の月', 'Next month'),
-                    onPressed: busy ? null : () => _moveMonth(1),
-                    icon: const Icon(Icons.chevron_right_rounded),
-                  ),
+                  const SizedBox(height: 22),
+                  for (final row in shownRows)
+                    ..._dayRecordDetails(row, showGym: dayWorkouts.length > 1),
                 ],
-              ),
-              const SizedBox(height: 12),
-              WorkoutMonthCalendar(
-                visibleMonth: _visibleMonth,
-                selectedDay: _selectedDay,
-                recordedDates: rows.map((r) => socialWorkout(r).date.toLocal()),
-                onSelectDay: (date, _) {
-                  if (busy) return;
-                  setState(() {
-                    _selectedDay = date;
-                    selected = null;
-                    comments = [];
-                  });
-                  run(load);
-                },
-              ),
-              const SizedBox(height: 22),
-              Text(
-                _selectedDay == null
-                    ? label(context, '日付を選択してください', 'Select a day')
-                    : label(
-                        context,
-                        '${_selectedDay!.month}月${_selectedDay!.day}日の記録',
-                        'Workouts on ${_selectedDay!.month}/${_selectedDay!.day}',
-                      ),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              if (_selectedDay != null && shownRows.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Center(
-                    child: Text(
-                      label(context, 'この日の記録はありません', 'No workouts on this day'),
-                    ),
-                  ),
-                ),
-              if (dayWorkout != null) ...[
-                const SizedBox(height: 10),
-                WorkoutDetailSummary(
-                  workout: dayWorkout,
-                  alwaysShowDuration: true,
-                ),
-                const SizedBox(height: 22),
-                for (final row in shownRows) ..._dayRecordDetails(row),
               ],
-            ],
+            ),
           ),
         ),
       ),

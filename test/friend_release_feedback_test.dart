@@ -330,12 +330,22 @@ void main() {
         expect(cards.every((card) => !card.showCompletionChecks), isTrue);
         expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
         expect(find.text('胸 ・ マシン'), findsOneWidget);
-        expect(find.text('20 kg × 8 回'), findsOneWidget);
-        expect(find.text('25 kg × 6 回'), findsOneWidget);
+        final firstCard = find.byType(WorkoutDetailExerciseCard).first;
+        for (final cell in ['20 kg', '8', '25 kg', '6']) {
+          expect(
+            find.descendant(of: firstCard, matching: find.text(cell)),
+            findsOneWidget,
+          );
+        }
         expect(find.text('2026/10/3'), findsNothing);
-        for (final set in feedbackSets) {
+        for (final value in [
+          '20 kg',
+          '25 kg',
+          'Bodyweight',
+          ...feedbackSets.skip(3).map((set) => set.displaySummary),
+        ]) {
           await t.scrollUntilVisible(
-            find.text(set.displaySummary),
+            find.text(value),
             140,
             scrollable: find.byType(Scrollable).first,
           );

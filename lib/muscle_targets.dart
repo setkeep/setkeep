@@ -8,6 +8,7 @@ enum MuscleRegion {
     'pectoralis_upper_r',
   ]),
   anteriorDeltoid('三角筋前部', ['deltoid_anterior_l', 'deltoid_anterior_r']),
+  lateralDeltoid('三角筋中部', ['deltoid_lateral_l', 'deltoid_lateral_r']),
   posteriorDeltoid('三角筋後部', ['deltoid_posterior_l', 'deltoid_posterior_r']),
   biceps('上腕二頭筋', ['biceps_brachii_l', 'biceps_brachii_r']),
   triceps('上腕三頭筋', ['triceps_brachii_l', 'triceps_brachii_r']),
@@ -18,6 +19,7 @@ enum MuscleRegion {
     'forearm_extensors_r',
   ]),
   latissimusDorsi('広背筋', ['latissimus_dorsi_l', 'latissimus_dorsi_r']),
+  erectorSpinae('脊柱起立筋', ['erector_spinae_l', 'erector_spinae_r']),
   trapezius('僧帽筋', ['trapezius']),
   rectusAbdominis('腹直筋', [
     'rectus_abdominis_1_l',
@@ -126,7 +128,7 @@ const exerciseMuscleProfiles = <String, ExerciseMuscleProfile>{
     secondary: [MuscleRegion.triceps, MuscleRegion.trapezius],
   ),
   'サイドレイズ': ExerciseMuscleProfile(
-    primary: [MuscleRegion.anteriorDeltoid, MuscleRegion.posteriorDeltoid],
+    primary: [MuscleRegion.lateralDeltoid],
     secondary: [MuscleRegion.trapezius],
   ),
   'リアレイズ': ExerciseMuscleProfile(

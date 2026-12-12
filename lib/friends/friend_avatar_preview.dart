@@ -17,11 +17,13 @@ class FriendProfilePhoto extends StatefulWidget {
     required this.owner,
     required this.path,
     this.onClosed,
+    this.radius = 28,
   });
   final FriendsRepository repository;
   final String owner;
   final String? path;
   final Future<void> Function()? onClosed;
+  final double radius;
 
   @override
   State<FriendProfilePhoto> createState() => _FriendProfilePhotoState();
@@ -55,7 +57,7 @@ class _FriendProfilePhotoState extends State<FriendProfilePhoto> {
     final avatar = FriendAvatar(
       repository: widget.repository,
       path: widget.path,
-      radius: 28,
+      radius: widget.radius,
     );
     if (widget.path == null || widget.path!.isEmpty) {
       return Center(child: avatar);

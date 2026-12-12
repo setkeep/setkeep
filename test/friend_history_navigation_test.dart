@@ -240,7 +240,7 @@ void main() {
           );
           expect(repository.commentReads, isNotEmpty);
           expect(repository.commentReads, everyElement(id));
-          await t.pageBack();
+          await t.tap(find.byKey(const Key('closeFriendWorkoutComments')));
           await t.pumpAndSettle();
           await _expectSummary(t);
           expect((await _calendar(t)).selectedDay, DateTime(2026, 10, 3));

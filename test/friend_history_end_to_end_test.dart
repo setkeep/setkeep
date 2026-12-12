@@ -249,6 +249,7 @@ void main() {
             find.byType(LinearProgressIndicator).evaluate().isEmpty,
         'history refresh after closing photo',
       );
+      await _ready(t, h);
       await _expectSummary(t);
       expect(h.visibilityReads.length, visibilityReads + 1);
       expect(h.feedReads.length, previewFeedReads);

@@ -170,6 +170,62 @@ void main() {
     await server.close(force: true);
   });
 
+  test(
+    'friend sync sends only explicit location choices and never private labels',
+    () async {
+      visibility[ownerA] = 'friends';
+      const at = '2026-12-12T12:00:00Z';
+      await journal.saveHistory([
+        {
+          ...record('legacy'),
+          'gymName': 'Not shared',
+          'gymStoreId': 'legacy-gym',
+        },
+        {
+          ...record('chosen'),
+          'gymName': 'Internal name',
+          'gymStoreId': 'public-1',
+          'friendGymChoiceAt': at,
+          'friendGymChoiceStoreId': 'public-1',
+        },
+        {
+          ...record('custom'),
+          'gymName': 'Private address',
+          'gymStoreId': 'public-1',
+          'customPlaceId': 'private-1',
+          'friendGymChoiceAt': at,
+          'friendGymChoiceStoreId': 'public-1',
+        },
+        {
+          ...record('changed'),
+          'gymStoreId': 'public-2',
+          'friendGymChoiceAt': at,
+          'friendGymChoiceStoreId': 'public-1',
+        },
+        {
+          ...record('revoked'),
+          'gymStoreId': 'public-1',
+          'friendGymChoiceAt': at,
+        },
+      ], expectedOwner: ownerA);
+      await repo.publish(const []);
+      final rows = {
+        for (final row in calls.single['records'] as List)
+          row['date']: row as Map,
+      };
+      expect(rows['legacy']!.containsKey('friendGymChoiceAt'), false);
+      expect(rows['chosen']!['friendGymChoiceStoreId'], 'public-1');
+      for (final id in ['custom', 'changed', 'revoked']) {
+        expect(rows[id]!['friendGymChoiceAt'], at);
+        expect(rows[id]!['friendGymChoiceStoreId'], isNull);
+      }
+      for (final row in rows.values) {
+        expect(row.containsKey('gymName'), false);
+        expect(row.containsKey('gymStoreId'), false);
+        expect(row.containsKey('customPlaceId'), false);
+      }
+    },
+  );
   test('online private deletion removes exact ID, preserves privacy, filters stale payload', () async {
     await journal.saveHistory([record('kept')], expectedOwner: ownerA);
     await repo.publish([record('deleted'), record('kept')]);

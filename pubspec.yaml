@@ -36,8 +36,13 @@ dev_dependencies:
   image_picker_platform_interface: ^2.11.1
 
 flutter:
+  fonts:
+    - family: SetkeepNotoSansJP
+      fonts:
+        - asset: assets/fonts/SetkeepNotoSansJP.ttf
   uses-material-design: true
   assets:
+    - assets/fonts/NotoSansJP-OFL.txt
     - assets/exercise_videos/wall_sit_white_v2.mp4
     - assets/exercise_videos/reverse_lunge_white_v4.mp4
     - assets/exercise_videos/pallof_press_white_v4.mp4

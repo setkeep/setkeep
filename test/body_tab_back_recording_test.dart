@@ -1,4 +1,5 @@
 import 'support/signed_in_auth.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -106,7 +107,7 @@ void main() {
       );
       expect(
         tester.widget<Text>(find.byKey(const Key('muscleCount背中'))).data,
-        '1セット',
+        '1 sets',
       );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

@@ -1,3 +1,6 @@
+import '../design/setkeep_reference_type.dart';
+import 'personal_gym_exercises.dart';
+
 import 'dart:async';
 
 import 'gym_equipment_cache.dart';
@@ -375,6 +378,7 @@ class _RegisteredGymsPageState extends State<RegisteredGymsPage> {
     final store = place.store;
     final name = place.manualName;
     final canChoose = store?.isSelectable != false;
+    final width = MediaQuery.sizeOf(context).width;
     final open = place.isHome
         ? null
         : () => Navigator.push<void>(
@@ -388,126 +392,107 @@ class _RegisteredGymsPageState extends State<RegisteredGymsPage> {
                     ),
             ),
           );
-    return Padding(
+    final tile = Padding(
       key: place.isHome
           ? const Key('trainingPlaceHome')
           : name != null
           ? ValueKey('manualPlace$name')
           : ValueKey('registeredPlace${store!.id}'),
       padding: EdgeInsets.fromLTRB(
-        16,
-        featured ? 18 : 12,
-        8,
-        featured ? 16 : 10,
+        width * .060,
+        featured ? 15 : 9,
+        width * (featured ? .064 : .038),
+        open == null ? 9 : 2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: featured
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
             children: [
               if (place.isHome) ...[
-                const Icon(Icons.home_outlined, size: 28),
-                const SizedBox(width: 12),
+                const Icon(Icons.home_outlined, size: 26),
+                const SizedBox(width: 10),
               ],
               Expanded(
-                child: featured && store != null
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            store.chainName,
-                            style: const TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            store.name,
-                            style: const TextStyle(fontSize: 15),
-                          ),
-                        ],
-                      )
-                    : Text(
+                child: place.isHome
+                    ? Text(
                         place.name,
-                        style: TextStyle(
-                          fontSize: featured ? 21 : 17,
-                          fontWeight: FontWeight.w800,
+                        style: SetkeepReferenceType.strong(featured ? 20 : 16),
+                      )
+                    : PopupMenuButton<String>(
+                        key: store != null
+                            ? ValueKey('removeRegisteredGym${store.id}')
+                            : ValueKey('manualPlaceActions$name'),
+                        tooltip: '${place.name}を管理',
+                        enabled: !_busy,
+                        onSelected: (action) {
+                          if (store != null) {
+                            _removeStore(store);
+                          } else if (name != null) {
+                            _manualAction(name, action);
+                          }
+                        },
+                        itemBuilder: (_) => store != null
+                            ? const [
+                                PopupMenuItem(
+                                  value: 'remove',
+                                  child: Text('利用場所から削除'),
+                                ),
+                              ]
+                            : const [
+                                PopupMenuItem(
+                                  value: 'rename',
+                                  child: Text('名前を変更'),
+                                ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text('削除'),
+                                ),
+                              ],
+                        child: Semantics(
+                          hint: '利用場所の管理メニューを開く',
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: featured && store != null
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        store.chainName,
+                                        style: SetkeepReferenceType.strong(20),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        store.name,
+                                        style: SetkeepReferenceType.strong(15),
+                                      ),
+                                    ],
+                                  )
+                                : Text(
+                                    place.name,
+                                    style: SetkeepReferenceType.strong(
+                                      featured ? 20 : 16,
+                                    ),
+                                  ),
+                          ),
                         ),
                       ),
               ),
-              if (store != null)
-                PopupMenuButton<String>(
-                  key: ValueKey('removeRegisteredGym${store.id}'),
-                  tooltip: '${place.name}を管理',
-                  enabled: !_busy,
-                  onSelected: (_) => _removeStore(store),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'remove', child: Text('利用場所から削除')),
-                  ],
-                )
-              else if (name != null)
-                PopupMenuButton<String>(
-                  key: ValueKey('manualPlaceActions$name'),
-                  tooltip: '$nameを管理',
-                  enabled: !_busy,
-                  onSelected: (action) => _manualAction(name, action),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'rename', child: Text('名前を変更')),
-                    PopupMenuItem(value: 'delete', child: Text('削除')),
-                  ],
-                ),
-            ],
-          ),
-          if (!canChoose)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text('${store!.statusLabel} ・ 過去情報を参照できます'),
-            ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (open != null)
-                TextButton.icon(
-                  onPressed: open,
-                  icon: const Icon(Icons.fitness_center, size: 20),
-                  label: const Text('設備を見る  ›'),
-                ),
+              const SizedBox(width: 8),
               if (featured)
-                Container(
-                  key: const Key('preferredTrainingPlaceBadge'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE0FFA1),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.check_circle,
-                        size: 20,
-                        color: Color(0xFF234000),
-                      ),
-                      SizedBox(width: 6),
-                      Text(
-                        'いつもの場所',
-                        style: TextStyle(
-                          color: Color(0xFF234000),
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
+                const Icon(
+                  Icons.check_circle,
+                  key: Key('preferredTrainingPlaceBadge'),
+                  color: Color(0xFF73B928),
+                  size: 27,
+                  semanticLabel: 'いつもの場所に設定済み',
                 )
               else
-                TextButton.icon(
+                TextButton(
                   key: store != null
                       ? ValueKey('defaultTrainingPlace${store.id}')
                       : name != null
@@ -517,13 +502,50 @@ class _RegisteredGymsPageState extends State<RegisteredGymsPage> {
                       ? null
                       : () =>
                             _change(() => TrainingPlacePreference.save(place)),
-                  icon: const Icon(Icons.push_pin_outlined, size: 19),
-                  label: const Text('いつもの場所に設定'),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    textStyle: SetkeepReferenceType.strong(11),
+                    minimumSize: Size(width * .352, 36),
+                    foregroundColor: const Color(0xFF152026),
+                    side: const BorderSide(color: Color(0xFFDFE4DE)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text('いつもの場所に設定'),
                 ),
             ],
           ),
+          if (!canChoose)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('${store!.statusLabel} ・ 過去情報を参照できます'),
+            ),
+          if (open != null) ...[
+            const SizedBox(height: 7),
+            const Divider(height: 1, color: Color(0xFFE8EBE7)),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: open,
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 42),
+                  foregroundColor: const Color(0xFF152026),
+                  textStyle: SetkeepReferenceType.strong(13),
+                ),
+                icon: const Icon(Icons.fitness_center, size: 18),
+                label: const Text('設備を見る  ›'),
+              ),
+            ),
+          ],
         ],
       ),
+    );
+    if (!place.isHome || featured) return tile;
+    return InkWell(
+      onTap: _busy ? null : () => _change(() => TrainingPlacePreference.save(place)),
+      child: tile,
     );
   }
 
@@ -538,57 +560,100 @@ class _RegisteredGymsPageState extends State<RegisteredGymsPage> {
         places.where((p) => _samePlace(p, _defaultPlace)).firstOrNull ??
         _defaultPlace;
     final others = places.where((p) => !_samePlace(p, preferred)).toList();
-    return Scaffold(
-      appBar: AppBar(title: const Text('利用場所')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
-            const Text('登録した場所は自分だけに表示されます。\n未ログイン時はこの端末に保存します。'),
-            if (_busy) const LinearProgressIndicator(),
-            if (_failed) gymError(_load),
-            const SizedBox(height: 24),
-            const Text(
-              'いつもの場所',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 10),
-            Card(
-              key: const Key('preferredTrainingPlaceCard'),
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              child: _placeTile(preferred, featured: true),
-            ),
-            if (others.isNotEmpty) ...[
+    final width = MediaQuery.sizeOf(context).width;
+    final textInset = EdgeInsets.symmetric(horizontal: width * .012);
+    Widget inset(Widget child) => Padding(padding: textInset, child: child);
+    return SetkeepReferenceTypeScope(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5F1),
+        appBar: AppBar(
+          centerTitle: true,
+          backgroundColor: const Color(0xFFF5F5F1),
+          surfaceTintColor: Colors.transparent,
+          title: Text(
+            '利用場所',
+            style: SetkeepReferenceType.subpageTitle,
+          ),
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(width * .0245, 12, width * .0245, 24),
+            children: [
+              inset(
+                Text(
+                  'トレーニングを記録する場所を管理します。登録した場所は自分だけに表示されます。',
+                  style: SetkeepReferenceType.regular(13),
+                ),
+              ),
+              if (_busy) const LinearProgressIndicator(),
+              if (_failed) gymError(_load),
               const SizedBox(height: 24),
-              const Text(
-                'その他の場所',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+              inset(Text('いつもの場所', style: SetkeepReferenceType.strong(20))),
+              inset(
+                Text(
+                  '新規トレーニング登録時に自動で選択されます。',
+                  style: SetkeepReferenceType.regular(12),
+                ),
               ),
               const SizedBox(height: 10),
-              Column(
-                key: const Key('otherTrainingPlaces'),
-                children: [
-                  for (final place in others)
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      clipBehavior: Clip.antiAlias,
-                      child: _placeTile(place, featured: false),
+              Card(
+                key: const Key('preferredTrainingPlaceCard'),
+                margin: EdgeInsets.zero,
+                color: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: _placeTile(preferred, featured: true),
+              ),
+              if (others.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                inset(Text('その他の場所', style: SetkeepReferenceType.strong(20))),
+                inset(
+                  Text(
+                    '登録した場所から、いつもの場所を変更できます。',
+                    style: SetkeepReferenceType.regular(12),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Column(
+                  key: const Key('otherTrainingPlaces'),
+                  children: [
+                    for (final place in others)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        color: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: _placeTile(place, featured: false),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 16),
+              inset(
+                FilledButton.icon(
+                  key: const Key('registerGymButton'),
+                  onPressed: _busy ? null : _add,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(49),
+                    textStyle: SetkeepReferenceType.strong(15),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
                     ),
-                ],
+                    backgroundColor: const Color(0xFF101820),
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const Icon(Icons.add),
+                  label: const Text('ジムを追加'),
+                ),
               ),
             ],
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              key: const Key('registerGymButton'),
-              onPressed: _busy ? null : _add,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(54),
-              ),
-              icon: const Icon(Icons.add),
-              label: const Text('ジムを追加'),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -743,6 +808,13 @@ class _GymStoreEquipmentPageState extends State<GymStoreEquipmentPage>
                   child: const Text('この店舗を登録'),
                 ),
               const SizedBox(height: 12),
+              PersonalGymExerciseSection(
+                key: ValueKey('personalGymStore${widget.store.id}'),
+                place: PersonalGymExercises.placeKey(storeId: widget.store.id)!,
+                masterIds: _detail?.exerciseIds ?? const {},
+                existingIds: _added,
+                onAdd: widget.onAdd,
+              ),
               Text(
                 '対応 ${forms.length}種目',
                 key: const Key('gymTotalExerciseCount'),

@@ -6,10 +6,16 @@ import 'exercise_media.dart';
 /// One fixed-size image slot for an exercise row. Only explicit thumbnails are
 /// shown; exercises without one use the existing SETKEEP mark.
 class ExerciseListThumbnail extends StatelessWidget {
-  const ExerciseListThumbnail({super.key, this.exerciseId, this.onTap});
+  const ExerciseListThumbnail({
+    super.key,
+    this.exerciseId,
+    this.onTap,
+    this.dimension = size,
+  });
 
   final String? exerciseId;
   final VoidCallback? onTap;
+  final double dimension;
 
   static const double size = 56;
 
@@ -31,7 +37,7 @@ class ExerciseListThumbnail extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: SizedBox.square(
           key: const Key('exerciseListThumbnail'),
-          dimension: size,
+          dimension: dimension,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: ColoredBox(

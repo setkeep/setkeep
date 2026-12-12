@@ -621,7 +621,9 @@ void main() {
       });
     }
 
-    testWidgets('unmatched former 3D guide is not shown', (tester) async {
+    testWidgets('video-less forms use the shared 3D muscle guide', (
+      tester,
+    ) async {
       for (final id in ['dy_row', 'low_row', 'linear_row', 'high_row']) {
         final form = ExerciseFormCatalog.byId[id]!;
         await tester.pumpWidget(
@@ -639,6 +641,11 @@ void main() {
         );
         expect(
           find.byKey(const Key('exerciseFormUnavailable')),
+          findsNothing,
+          reason: id,
+        );
+        expect(
+          find.byKey(const Key('exerciseMuscleModel3D')),
           findsOneWidget,
           reason: id,
         );

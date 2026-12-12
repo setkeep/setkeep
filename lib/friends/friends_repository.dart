@@ -30,6 +30,158 @@ class FriendsRepository {
   bool get supportsMutualFriendSharing => _mutualSharingAvailable;
   bool get supportsProfileInvites => _profileInvitesAvailable ?? false;
 
+  static const _gymScopeVersion = 'friend-gym-since-approval-1';
+  bool _gymRelationshipScopeAvailable = false;
+  bool get supportsGymRelationshipScope => _gymRelationshipScopeAvailable;
+
+  Future<DateTime?> myGymAudienceSince() async {
+    final viewer = userId;
+    final value = await client.rpc('my_friend_gym_audience_since');
+    _requireOwner(viewer);
+    return value is String ? DateTime.tryParse(value)?.toUtc() : null;
+  }
+
+  Future<void> syncClosedBetaGymHistory(
+    List<Map<String, dynamic>> records,
+  ) async {
+    final owner = userId;
+    final rows = await client.rpc('own_closed_beta_gym_targets') as List;
+    _requireOwner(owner);
+    final targets = {
+      for (final row in rows)
+        if (row is Map && row['client_id'] is String)
+          row['client_id'] as String,
+    };
+    if (targets.isEmpty) return;
+    final entries = <Map<String, dynamic>>[
+      for (final record in records)
+        if (friendWorkoutOwner(record) == owner &&
+            record['date'] is String &&
+            targets.remove(record['date']))
+          {
+            'client_id': record['date'],
+            'home':
+                record['trainerWorkoutId'] == null &&
+                record['customPlaceId'] == null &&
+                record['gymStoreId'] == null &&
+                record['gymName'] == '自宅',
+            'store_id':
+                record['trainerWorkoutId'] == null &&
+                    record['customPlaceId'] == null &&
+                    record['gymStoreId'] is String
+                ? record['gymStoreId']
+                : null,
+          },
+    ];
+    for (var i = 0; i < entries.length; i += 100) {
+      _requireOwner(owner);
+      await client.rpc(
+        'sync_own_closed_beta_gyms',
+        params: {
+          'expected_owner': owner,
+          'entries': entries.skip(i).take(100).toList(),
+        },
+      );
+      _requireOwner(owner);
+    }
+  }
+
+  Future<Set<String>> myGymScopeAcknowledgedConnections() async {
+    final viewer = userId;
+    if (!supportsGymRelationshipScope) return const {};
+    final rows = await client
+        .from('friend_connections')
+        .select('id,requester,requester_gym_ack_at,recipient_gym_ack_at')
+        .eq('status', 'accepted');
+    _requireOwner(viewer);
+    return {
+      for (final row in rows)
+        if (row[row['requester'] == viewer
+                ? 'requester_gym_ack_at'
+                : 'recipient_gym_ack_at'] !=
+            null)
+          row['id'] as String,
+    };
+  }
+
+  Future<void> requestWithGymScope(String code) async {
+    final viewer = userId;
+    final result = await client.rpc(
+      'request_friend_with_gym_scope',
+      params: {'code': code.trim(), 'scope_version': _gymScopeVersion},
+    );
+    _requireOwner(viewer);
+    if (result is Map && result['ok'] == false) {
+      throw StateError('Invite unavailable');
+    }
+  }
+
+  Future<void> acceptWithGymScope(String id) async {
+    final viewer = userId;
+    await client.rpc(
+      'accept_friend_with_gym_scope',
+      params: {'connection_id': id, 'scope_version': _gymScopeVersion},
+    );
+    _requireOwner(viewer);
+  }
+
+  Future<void> acknowledgeExistingGymScope() async {
+    final viewer = userId;
+    await client.rpc(
+      'acknowledge_existing_friend_gym_scope',
+      params: {'scope_version': _gymScopeVersion},
+    );
+    _requireOwner(viewer);
+  }
+
+  Future<List<Map<String, dynamic>>> _attachPermittedGymNames(
+    List<Map<String, dynamic>> rows,
+    String viewer,
+  ) async {
+    _requireOwner(viewer);
+    final sanitized = rows
+        .map((row) => {...row}..remove('shared_gym_name'))
+        .toList();
+    if (!supportsGymRelationshipScope || rows.isEmpty) return sanitized;
+    final ids = rows
+        .map((row) => row['id'])
+        .whereType<String>()
+        .toSet()
+        .toList();
+    final names = <String, String>{};
+    try {
+      for (var offset = 0; offset < ids.length; offset += 250) {
+        final batch = ids.skip(offset).take(250).toList();
+        final response = await client.rpc(
+          'visible_friend_workout_gyms',
+          params: {'workout_ids': batch},
+        );
+        _requireOwner(viewer);
+        for (final item in response as List<dynamic>) {
+          final id = item['workout_id'];
+          final name = item['gym_name'];
+          if (id is String &&
+              batch.contains(id) &&
+              name is String &&
+              name.trim().isNotEmpty) {
+            names[id] = name;
+          }
+        }
+      }
+    } catch (_) {
+      _requireOwner(viewer);
+      // No unrestricted surface or older payload is a valid fallback.
+      return sanitized;
+    }
+    return [
+      for (final row in sanitized)
+        {
+          ...row,
+          if (names[row['id']] case final name?) 'shared_gym_name': name,
+        },
+    ];
+  }
+
   Future<Map<String, dynamic>?> profile() async {
     final result = await client
         .from('friend_profiles')
@@ -39,6 +191,8 @@ class FriendsRepository {
     // SELECT * also works with legacy schemas. New RPCs are called only when
     // their additive capability column is present.
     _profileInvitesAvailable = result?.containsKey('avatar_path') ?? false;
+    _gymRelationshipScopeAvailable =
+        result?['friend_gym_relationship_scope_version'] == 1;
     _mutualSharingAvailable =
         result?.containsKey('sharing_consent_version') ?? false;
     _idempotentCommentsAvailable = result?['comment_idempotency_version'] == 1;
@@ -294,6 +448,16 @@ class FriendsRepository {
                   'durationSeconds': r['durationSeconds'],
                   'sets': r['sets'],
                   'friendOwnerUserId': owner,
+                  // Never send a private place name, address, or custom ID.
+                  // Legacy servers ignore these additive keys.
+                  if (r['friendGymChoiceAt'] is String) ...{
+                    'friendGymChoiceAt': r['friendGymChoiceAt'],
+                    'friendGymChoiceStoreId':
+                        r['customPlaceId'] == null &&
+                            r['friendGymChoiceStoreId'] == r['gymStoreId']
+                        ? r['friendGymChoiceStoreId']
+                        : null,
+                  },
                 },
               )
               .toList();
@@ -374,7 +538,8 @@ class FriendsRepository {
     List<Map<String, dynamic>> workouts;
     var failed = false;
     try {
-      workouts = supportsWorkoutUpdates ? await latestUpdates() : await feed();
+      // This surface shows latest training, not latest edits to older sessions.
+      workouts = await feed();
     } catch (_) {
       workouts = [];
       failed = true;
@@ -389,35 +554,49 @@ class FriendsRepository {
     );
   }
 
-  Future<List<Map<String, dynamic>>> latestUpdates() async => await client
-      .rpc('latest_updated_friend_workouts')
-      .select(
-        '*, friend_likes(user_id)${commentsEnabled ? ', friend_comments(id)' : ''}',
-      );
+  Future<List<Map<String, dynamic>>> latestUpdates() async {
+    final viewer = userId;
+    if (_profileInvitesAvailable == null) await profile();
+    final rows = await client
+        .rpc('latest_updated_friend_workouts')
+        .select(
+          '*, friend_likes(user_id)${commentsEnabled ? ', friend_comments(id)' : ''}',
+        );
+    return _attachPermittedGymNames(rows, viewer);
+  }
 
   /// An edited workout can be older than the detail history's 1000-row page.
   /// Recheck its owner and RLS; never open a cached payload from the card.
   Future<Map<String, dynamic>?> historyWorkoutById(
     String id,
     String owner,
-  ) async => await client
-      .from('friend_workouts')
-      .select(
-        '*, friend_profiles!inner(display_name${supportsProfileInvites ? ', avatar_path' : ''}), friend_likes(user_id)${commentsEnabled ? ', friend_comments(id)' : ''}',
-      )
-      .eq('id', id)
-      .eq('user_id', owner)
-      .maybeSingle();
+  ) async {
+    final viewer = userId;
+    if (_profileInvitesAvailable == null) await profile();
+    final row = await client
+        .from('friend_workouts')
+        .select(
+          '*, friend_profiles!inner(display_name${supportsProfileInvites ? ', avatar_path' : ''}), friend_likes(user_id)${commentsEnabled ? ', friend_comments(id)' : ''}',
+        )
+        .eq('id', id)
+        .eq('user_id', owner)
+        .maybeSingle();
+    return row == null
+        ? null
+        : (await _attachPermittedGymNames([row], viewer)).single;
+  }
 
   Future<List<Map<String, dynamic>>> feed({String? owner}) async {
+    final viewer = userId;
     if (_profileInvitesAvailable == null) await profile();
     final fields =
         '*, friend_profiles!inner(display_name${supportsProfileInvites ? ', avatar_path' : ''}), friend_likes(user_id)${commentsEnabled ? ', friend_comments(id)' : ''}';
     if (owner == null && supportsProfileInvites) {
-      return await client
+      final rows = await client
           .rpc('latest_friend_workouts')
           .select(fields)
           .order('performed_at', ascending: false);
+      return _attachPermittedGymNames(rows, viewer);
     }
     if (owner == null) {
       // Fetch one session per accepted friend. A prolific friend cannot crowd
@@ -444,13 +623,17 @@ class FriendsRepository {
               .limit(1),
         ),
       );
-      return results.expand((rows) => rows).toList();
+      return _attachPermittedGymNames(
+        results.expand((rows) => rows).toList(),
+        viewer,
+      );
     }
     final query = client.from('friend_workouts').select(fields);
-    return await query
+    final rows = await query
         .eq('user_id', owner)
         .order('performed_at', ascending: false)
         .limit(1000);
+    return _attachPermittedGymNames(rows, viewer);
   }
 
   /// Loads the complete visible history separately from the bounded feed used
@@ -513,12 +696,21 @@ class FriendsRepository {
         throw StateError('Invalid friend history visibility');
       }
     }
-    return result;
+    return _attachPermittedGymNames(result, viewer);
   }
 
   /// Exact RLS-protected lookup also works beyond the history feed's page size.
-  Future<Map<String, dynamic>?> workoutById(String id) async =>
-      await client.from('friend_workouts').select().eq('id', id).maybeSingle();
+  Future<Map<String, dynamic>?> workoutById(String id) async {
+    final viewer = userId;
+    final row = await client
+        .from('friend_workouts')
+        .select()
+        .eq('id', id)
+        .maybeSingle();
+    _requireOwner(viewer);
+    // Comments only need the canonical workout identity and owner.
+    return row == null ? null : ({...row}..remove('shared_gym_name'));
+  }
 
   Future<Map<String, dynamic>?> workoutForRecord(String clientId) async =>
       await client

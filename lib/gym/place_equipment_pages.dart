@@ -1,3 +1,5 @@
+import 'personal_gym_exercises.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -560,6 +562,14 @@ class _PrivatePlaceEquipmentPageState extends State<PrivatePlaceEquipmentPage> {
                 ],
               ),
             ),
+          PersonalGymExerciseSection(
+            place: PersonalGymExercises.placeKey(
+              customPlaceId: widget.placeId,
+            )!,
+            masterIds: evidence.map((e) => e.exerciseId).toSet(),
+            onAdd: widget.onAdd,
+            existingIds: widget.existingIds,
+          ),
           if (!busy && items.isEmpty) const Text('設備が登録されていません'),
           FilledButton.icon(
             key: const Key('addPrivateEquipment'),

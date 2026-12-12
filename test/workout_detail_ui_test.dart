@@ -86,7 +86,8 @@ void main() {
     await t.pumpWidget(MaterialApp(home: detailPage(record)));
     await t.pumpAndSettle();
     expect(find.text('1 セット'), findsOneWidget);
-    expect(find.text('25 kg × 8 回'), findsOneWidget);
+    expect(find.text('25 kg'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
     expect(find.text('トレーナーからのコメント'), findsOneWidget);
     expect(find.text(record.note), findsOneWidget);
   });

@@ -1,3 +1,5 @@
+import 'setkeep_reference_type.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ class WorkoutMonthCalendar extends StatefulWidget {
     required this.recordedDates,
     required this.onSelectDay,
     this.now = DateTime.now,
+    this.referenceTypography = false,
   });
   final DateTime visibleMonth;
   final DateTime? selectedDay;
@@ -21,6 +24,7 @@ class WorkoutMonthCalendar extends StatefulWidget {
 
   /// Defaults to device time; injectable for local-date rollover checks.
   final DateTime Function() now;
+  final bool referenceTypography;
 
   @override
   State<WorkoutMonthCalendar> createState() => _WorkoutMonthCalendarState();
@@ -89,6 +93,9 @@ class _WorkoutMonthCalendarState extends State<WorkoutMonthCalendar>
     ).day;
     return Card(
       key: const Key('monthlyCalendar'),
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -172,12 +179,26 @@ class _WorkoutMonthCalendarState extends State<WorkoutMonthCalendar>
                               fit: BoxFit.scaleDown,
                               child: Text(
                                 '$day',
-                                style: TextStyle(
-                                  fontWeight: hasWorkout
-                                      ? FontWeight.w900
-                                      : FontWeight.w500,
-                                  color: selected ? Colors.white : null,
-                                ),
+                                style: widget.referenceTypography
+                                    ? (hasWorkout || selected
+                                              ? SetkeepReferenceType.heavy(14)
+                                              : SetkeepReferenceType.regular(
+                                                  13,
+                                                  color: const Color(
+                                                    0xFF101418,
+                                                  ),
+                                                ))
+                                          .copyWith(
+                                            color: selected
+                                                ? Colors.white
+                                                : null,
+                                          )
+                                    : TextStyle(
+                                        fontWeight: hasWorkout
+                                            ? FontWeight.w900
+                                            : FontWeight.w500,
+                                        color: selected ? Colors.white : null,
+                                      ),
                               ),
                             ),
                           ),

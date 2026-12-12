@@ -1,4 +1,5 @@
 import 'support/signed_in_auth.dart';
+
 import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -283,33 +284,33 @@ void main() {
     expect(auth.googleSignIns, 2);
     expect(find.text('Googleログイン画面を開けませんでした'), findsNothing);
   });
-  testWidgets(
-    'account is accessible from profile without configuration or Premium',
-    (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'onboarding_completed': true,
-        'legal_consent': acceptedLegalConsentJson,
-      });
-      expect(SupabaseConfig.initialized, isFalse);
-      await tester.pumpWidget(const SetkeepApp(auth: SignedInTestAuth()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.person_outline_rounded));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('accountButton')));
-      await tester.pumpAndSettle();
-      expect(find.text('アカウント'), findsOneWidget);
-      expect(find.text('現在アカウント機能を利用できません'), findsOneWidget);
-      expect(find.byKey(const Key('accountGoogleSignInButton')), findsNothing);
-      expect(find.byKey(const Key('accountEmailField')), findsNothing);
-      expect(
-        tester
-            .widget<FilledButton>(find.byKey(const Key('cloudBackupButton')))
-            .onPressed,
-        isNull,
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('profile keeps backup accessible without an extra account page', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'onboarding_completed': true,
+      'legal_consent': acceptedLegalConsentJson,
+    });
+    expect(SupabaseConfig.initialized, isFalse);
+    await tester.pumpWidget(const SetkeepApp(auth: SignedInTestAuth()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.person_outline_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('accountButton')), findsNothing);
+    final backup = find.byKey(const Key('backupDataManagementButton'));
+    await tester.ensureVisible(backup);
+    await tester.tap(backup);
+    await tester.pumpAndSettle();
+    expect(find.text('バックアップ・データ管理'), findsOneWidget);
+    expect(find.byType(CloudAccountPage), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('cloudBackupButton')))
+          .onPressed,
+      isNull,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'account modes switch without authentication and validate confirmation',
@@ -391,7 +392,9 @@ void main() {
     );
     for (final button in ['accountSignInButton', 'accountSignUpButton']) {
       if (button == 'accountSignUpButton') {
-        await tester.ensureVisible(find.byKey(const Key('accountAuthModeButton')));
+        await tester.ensureVisible(
+          find.byKey(const Key('accountAuthModeButton')),
+        );
         await tester.tap(find.byKey(const Key('accountAuthModeButton')));
         await tester.pumpAndSettle();
       }
@@ -400,6 +403,7 @@ void main() {
         find.byKey(const Key('accountPasswordField')),
         '12345',
       );
+      await tester.ensureVisible(find.byKey(Key(button)));
       await tester.tap(find.byKey(Key(button)));
       await tester.pumpAndSettle();
       expect(find.text('メールアドレスを入力してください'), findsOneWidget);
@@ -408,6 +412,7 @@ void main() {
         find.byKey(const Key('accountEmailField')),
         'not-an-email',
       );
+      await tester.ensureVisible(find.byKey(Key(button)));
       await tester.tap(find.byKey(Key(button)));
       await tester.pumpAndSettle();
       expect(find.text('メールアドレスの形式を確認してください'), findsOneWidget);
@@ -573,7 +578,8 @@ void main() {
                 builder: (_, value, _) => BodyWeightTrendSection(
                   entries: value,
                   onDeleted: (entry) async => entries.value = [
-                    for (final old in entries.value) if (old.id != entry.id) old,
+                    for (final old in entries.value)
+                      if (old.id != entry.id) old,
                   ],
                   onSaved: (entry) async => entries.value = [
                     for (final old in value) old.id == entry.id ? entry : old,
@@ -611,9 +617,12 @@ void main() {
         await tester.tap(find.byKey(const Key('deleteBodyWeightButton')));
         await tester.pumpAndSettle();
         expect(find.text('この体重記録を削除しますか？'), findsOneWidget);
-        await tester.tap(find.byKey(const Key('confirmDeleteBodyWeightButton')));
+        await tester.tap(
+          find.byKey(const Key('confirmDeleteBodyWeightButton')),
+        );
         await tester.pumpAndSettle();
       }
+
       await tester.tap(find.byKey(const Key('editBodyWeightw11')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('deleteBodyWeightButton')), findsOneWidget);
@@ -631,22 +640,33 @@ void main() {
       final chart = find.byKey(const Key('bodyWeightChart'));
       await tester.tapAt(tester.getTopLeft(chart) + const Offset(46, 100));
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(
-        of: find.byKey(const Key('selectedBodyWeight')),
-        matching: find.text('編集'),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('selectedBodyWeight')),
+          matching: find.text('編集'),
+        ),
+      );
       await tester.pumpAndSettle();
       await deleteOpenedEntry();
       expect(entries.value.any((e) => e.id == 'w0'), isFalse);
       expect(entries.value, hasLength(10));
-      final updatedPainter = tester.widget<CustomPaint>(find.descendant(
-        of: chart, matching: find.byType(CustomPaint),
-      )).painter! as BodyWeightChartPainter;
+      final updatedPainter =
+          tester
+                  .widget<CustomPaint>(
+                    find.descendant(
+                      of: chart,
+                      matching: find.byType(CustomPaint),
+                    ),
+                  )
+                  .painter!
+              as BodyWeightChartPainter;
       expect(updatedPainter.entries, hasLength(10));
       expect(updatedPainter.selectedId, isNull);
       expect(find.byKey(const Key('selectedBodyWeight')), findsNothing);
       while (entries.value.isNotEmpty) {
-        await tester.tap(find.byKey(Key('editBodyWeight${entries.value.last.id}')));
+        await tester.tap(
+          find.byKey(Key('editBodyWeight${entries.value.last.id}')),
+        );
         await tester.pumpAndSettle();
         await deleteOpenedEntry();
       }
@@ -716,7 +736,10 @@ void main() {
   testWidgets('home removes summaries without removing saved workouts', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({'onboarding_completed': true, 'legal_consent': acceptedLegalConsentJson});
+    SharedPreferences.setMockInitialValues({
+      'onboarding_completed': true,
+      'legal_consent': acceptedLegalConsentJson,
+    });
     await tester.pumpWidget(const SetkeepApp(auth: SignedInTestAuth()));
     await tester.pumpAndSettle();
     expect(find.byType(WeeklySummary), findsNothing);
@@ -745,7 +768,7 @@ void main() {
     );
     SharedPreferences.setMockInitialValues({
       'onboarding_completed': true,
-    'legal_consent': acceptedLegalConsentJson,
+      'legal_consent': acceptedLegalConsentJson,
       'rest_timer_enabled': true,
       'rest_timer_seconds': 30,
       'completion_check_enabled': true,

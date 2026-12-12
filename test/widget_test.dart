@@ -1476,7 +1476,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('テストプレス'), findsOneWidget);
-    expect(find.text('胸 ・ マシン ・ 17.5kg × 12回'), findsOneWidget);
+    expect(find.text('17.5kg × 12回'), findsOneWidget);
     expect(CustomExercisePreference.exercises, hasLength(1));
 
     await tester.tap(find.byTooltip('テストプレスを編集'));
@@ -1492,7 +1492,7 @@ void main() {
     await tester.tap(find.byKey(const Key('saveCustomExerciseButton')));
     await tester.pumpAndSettle();
     expect(find.text('テストプレス改'), findsOneWidget);
-    expect(find.text('胸 ・ マシン ・ 20kg × 12回'), findsOneWidget);
+    expect(find.text('20kg × 12回'), findsOneWidget);
 
     await tester.tap(find.byTooltip('テストプレス改を削除'));
     await tester.pumpAndSettle();

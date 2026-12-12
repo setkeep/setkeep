@@ -123,7 +123,7 @@ void main() {
       await t.tap(find.byKey(const Key('openWorkoutComments-second')));
       await t.pumpAndSettle();
       expect(repository.lastCommentsId, 'second');
-      await t.pageBack();
+      await t.tap(find.byKey(const Key('closeFriendWorkoutComments')));
       await t.pumpAndSettle();
       await t.ensureVisible(find.byKey(const Key('calendarDay4')));
       await t.tap(find.byKey(const Key('calendarDay4')));

@@ -210,7 +210,7 @@ void main() {
       await t.tap(find.text('Delete').last);
       await t.pumpAndSettle();
       expect(find.text('Nice!'), findsNothing);
-      await t.pageBack();
+      await t.tap(find.byKey(const Key('closeFriendWorkoutComments')));
       await t.pumpAndSettle();
       repo.fail = true;
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -254,9 +254,10 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byTooltip('More'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Remove / cancel'));
-      await t.pumpAndSettle();
       await t.tap(find.text('Remove'));
+      await t.pumpAndSettle();
+      expect(find.text('Remove friend'), findsOneWidget);
+      await t.tap(find.widgetWithText(FilledButton, 'Remove'));
       await t.pumpAndSettle();
       expect(repo.removed, true);
       expect(find.text('Alice'), findsNothing);

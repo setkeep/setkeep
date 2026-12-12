@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../design/setkeep_reference_type.dart';
 import 'friend_avatar.dart';
 import 'friend_comment_inbox.dart';
 import 'friends_repository.dart';
@@ -120,6 +121,7 @@ class WorkoutCommentsPage extends StatefulWidget {
     this.notificationRepository,
     this.onCommentViewed,
     this.onReport,
+    this.sheetPresentation = false,
   });
 
   final FriendsRepository repository;
@@ -127,6 +129,7 @@ class WorkoutCommentsPage extends StatefulWidget {
   final String ownerId;
   final String? commentNotificationId;
   final FriendCommentInboxRepository? notificationRepository;
+  final bool sheetPresentation;
   final Future<void> Function()? onCommentViewed;
   final Future<void> Function(Map<String, dynamic> comment)? onReport;
 
@@ -432,11 +435,36 @@ class _WorkoutCommentsPageState extends State<WorkoutCommentsPage>
     final enabled = _available && !_loading && !_sending && !_mutation;
     final sendingReady = widget.repository.supportsIdempotentComments;
     final canSend = enabled && sendingReady;
+    final sheet = widget.sheetPresentation;
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F5F0),
-      appBar: AppBar(
-        title: Text(_label(context, 'トレーニングのコメント', 'Workout comments')),
-      ),
+      key: sheet ? const Key('friendWorkoutCommentsSheet') : null,
+      backgroundColor: sheet ? Colors.white : const Color(0xFFF4F5F0),
+      appBar: sheet
+          ? AppBar(
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              automaticallyImplyLeading: false,
+              title: Text(
+                _label(context, 'コメント', 'Comments'),
+                style: SetkeepReferenceType.heavy(20),
+              ),
+              actions: [
+                IconButton(
+                  key: const Key('closeFriendWorkoutComments'),
+                  tooltip: _label(context, '閉じる', 'Close'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+                const SizedBox(width: 8),
+              ],
+              bottom: const PreferredSize(
+                preferredSize: Size.fromHeight(1),
+                child: Divider(height: 1),
+              ),
+            )
+          : AppBar(
+              title: Text(_label(context, 'トレーニングのコメント', 'Workout comments')),
+            ),
       body: Column(
         children: [
           if (_loading) const LinearProgressIndicator(),
@@ -448,7 +476,9 @@ class _WorkoutCommentsPageState extends State<WorkoutCommentsPage>
                 physics: const AlwaysScrollableScrollPhysics(),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+                padding: sheet
+                    ? const EdgeInsets.symmetric(horizontal: 16)
+                    : const EdgeInsets.fromLTRB(16, 20, 16, 20),
                 children: [
                   if (!_loading && !_available)
                     Center(
@@ -498,6 +528,7 @@ class _WorkoutCommentsPageState extends State<WorkoutCommentsPage>
                           ? (action) => _action(message, action)
                           : null,
                       canReport: widget.onReport != null,
+                      flat: sheet,
                     ),
                 ],
               ),
@@ -527,7 +558,10 @@ class _WorkoutCommentsPageState extends State<WorkoutCommentsPage>
                       controller: _draft,
                       enabled: canSend,
                       minLines: 1,
-                      maxLines: 4,
+                      maxLines:
+                          sheet && MediaQuery.viewInsetsOf(context).bottom > 0
+                          ? 2
+                          : 4,
                       maxLength: 140,
                       // PostgreSQL char_length and the repository both count Unicode
                       // code points. Grapheme-only limiting permits oversized emoji.
@@ -595,12 +629,14 @@ class WorkoutCommentBubble extends StatelessWidget {
     required this.isOwn,
     this.onAction,
     this.canReport = false,
+    this.flat = false,
   });
   final FriendsRepository repository;
   final Map<String, dynamic> message;
   final bool isOwn;
   final void Function(String)? onAction;
   final bool canReport;
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
@@ -620,6 +656,45 @@ class WorkoutCommentBubble extends StatelessWidget {
       path: profile?['avatar_path'] as String?,
       radius: 17,
     );
+    if (flat) {
+      return Column(
+        children: [
+          Padding(
+            key: const Key('flatWorkoutCommentRow'),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                avatar,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(displayName, style: SetkeepReferenceType.heavy(14)),
+                      const SizedBox(height: 3),
+                      Text(
+                        message['body'] as String? ?? '',
+                        style: SetkeepReferenceType.regular(
+                          14,
+                          color: const Color(0xFF101820),
+                        ),
+                      ),
+                      if (time != null) ...[
+                        const SizedBox(height: 4),
+                        Text(time, style: SetkeepReferenceType.regular(11)),
+                      ],
+                    ],
+                  ),
+                ),
+                if (isOwn || canReport) _actions(context),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+        ],
+      );
+    }
     final bubble = Flexible(
       child: Column(
         crossAxisAlignment: isOwn
@@ -671,41 +746,19 @@ class WorkoutCommentBubble extends StatelessWidget {
                 ),
             ],
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (time != null)
-                Flexible(
-                  child: Text(
-                    time,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF66705F),
-                    ),
+                Text(
+                  time,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF66705F),
                   ),
                 ),
               if (isOwn || canReport)
-                SizedBox(
-                  width: 32,
-                  height: 32,
-                  child: PopupMenuButton<String>(
-                    padding: EdgeInsets.zero,
-                    tooltip: _label(context, 'コメントの操作', 'Comment actions'),
-                    enabled: onAction != null,
-                    icon: const Icon(Icons.more_horiz_rounded, size: 20),
-                    onSelected: onAction,
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: isOwn ? 'delete' : 'report',
-                        child: Text(
-                          isOwn
-                              ? _label(context, '削除', 'Delete')
-                              : _label(context, '通報', 'Report'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                SizedBox(width: 32, height: 32, child: _actions(context)),
             ],
           ),
         ],
@@ -734,6 +787,24 @@ class WorkoutCommentBubble extends StatelessWidget {
       ),
     );
   }
+
+  Widget _actions(BuildContext context) => PopupMenuButton<String>(
+    padding: EdgeInsets.zero,
+    tooltip: _label(context, 'コメントの操作', 'Comment actions'),
+    enabled: onAction != null,
+    icon: const Icon(Icons.more_horiz_rounded, size: 20),
+    onSelected: onAction,
+    itemBuilder: (_) => [
+      PopupMenuItem(
+        value: isOwn ? 'delete' : 'report',
+        child: Text(
+          isOwn
+              ? _label(context, '削除', 'Delete')
+              : _label(context, '通報', 'Report'),
+        ),
+      ),
+    ],
+  );
 }
 
 class _BubbleTail extends CustomPainter {

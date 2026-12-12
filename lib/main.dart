@@ -1,3 +1,5 @@
+import 'design/setkeep_reference_type.dart';
+import 'design/heatmap_period_choices.dart';
 import 'profile/profile_edit_dialog.dart';
 import 'trainer/trainer_coming_soon.dart';
 import 'config/trainer_release.dart';
@@ -32,6 +34,7 @@ import 'gym/place_equipment_pages.dart';
 import 'gym/custom_gym_preference.dart';
 export 'gym/custom_gym_preference.dart';
 import 'gym/training_place_preference.dart';
+import 'gym/personal_gym_exercises.dart';
 import 'gym/gym_equipment_cache.dart';
 import 'gym/gym_repository.dart';
 import 'gym/training_equipment_confirmation.dart';
@@ -1156,6 +1159,27 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   final _friendJournal = FriendSnapshotJournal();
   Timer? _friendDeletionRetry;
   bool _friendForeground = true;
+  bool _syncingClosedBetaGyms = false;
+
+  Future<void> _syncClosedBetaGyms([List<WorkoutRecord>? saved]) async {
+    const enabled = bool.fromEnvironment('SETKEEP_CLOSED_BETA_GYMS');
+    if (!enabled || _syncingClosedBetaGyms) return;
+    _syncingClosedBetaGyms = true;
+    try {
+      await _historyReady;
+      final repo = configuredFriends();
+      if (!mounted || !_friendForeground || repo == null || _friendOwner == null) return;
+      await repo.syncClosedBetaGymHistory(
+        (saved ?? _history).map((workout) => workout.toJson()).toList(),
+      );
+      if (mounted && _friendForeground) setState(() => _friendsRefresh++);
+    } catch (_) {
+      // An old server, other account, or offline device never exposes history.
+    } finally {
+      _syncingClosedBetaGyms = false;
+    }
+  }
+
   String? _lastFriendOwner;
   String? get _friendOwner => SupabaseConfig.initialized
       ? Supabase.instance.client.auth.currentUser?.id
@@ -1178,6 +1202,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     unawaited(FriendInviteStore.start().then((_) => _showFriendInvite()));
     unawaited(_historyReady.then((_) => _syncTrainerHistory()));
     unawaited(_retryFriendDeletions());
+    unawaited(_syncClosedBetaGyms());
     _startFriendDeletionRetry();
     unawaited(_syncTrainingEquipment());
     if (SupabaseConfig.initialized) {
@@ -1216,6 +1241,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       unawaited(_syncTrainerHistory());
       unawaited(_syncTrainingEquipment());
       unawaited(_retryFriendDeletions());
+      unawaited(_syncClosedBetaGyms());
       _startFriendDeletionRetry();
     } else {
       _friendDeletionRetry?.cancel();
@@ -1459,7 +1485,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         : null;
     if (friends != null) {
       unawaited(
-        friends.publish(history.map((w) => w.toJson()).toList()).catchError((
+        friends.publish(history.map((w) => w.toJson()).toList())
+            .then((_) => owner == _friendOwner ? _syncClosedBetaGyms(history) : Future<void>.value())
+            .catchError((
           Object _,
         ) {
           /* Durable deletions retry on resume, login and while foregrounded. */
@@ -2219,7 +2247,8 @@ class _SavedMenuManagementPageState extends State<SavedMenuManagementPage> {
       context: context,
       showDragHandle: false,
       clipBehavior: Clip.antiAlias,
-      backgroundColor: Theme.of(context).bottomSheetTheme.backgroundColor ??
+      backgroundColor:
+          Theme.of(context).bottomSheetTheme.backgroundColor ??
           Theme.of(context).colorScheme.surface,
       isScrollControlled: true,
       useSafeArea: true,
@@ -2309,94 +2338,119 @@ class _SavedMenuManagementPageState extends State<SavedMenuManagementPage> {
     await _save(updated);
   }
 
+  static const _menuHint = TextStyle(fontSize: 12, color: Color(0xFF535750));
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('マイメニュー管理'),
-        actions: [
-          IconButton(
-            key: const Key('createSavedMenuButton'),
-            tooltip: '新規メニュー作成',
-            onPressed: _create,
-            icon: const Icon(Icons.add_rounded),
-          ),
-        ],
-      ),
-      body: _templates.isEmpty
-          ? const Center(
-              child: Text(
-                '保存したマイメニューはありません',
-                style: TextStyle(fontWeight: FontWeight.w800),
+    return SetkeepReferenceTypeScope(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5F1),
+        appBar: AppBar(
+          centerTitle: true,
+          title: Text('マイメニュー管理', style: SetkeepReferenceType.subpageTitle),
+        ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 10,
+                runSpacing: 4,
+                children: [
+                  if (_templates.isNotEmpty)
+                    const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.drag_indicator_rounded, size: 17),
+                        SizedBox(width: 4),
+                        Text('長押しで並び替え', style: _menuHint),
+                      ],
+                    ),
+                  FilledButton.icon(
+                    key: const Key('createSavedMenuButton'),
+                    onPressed: _create,
+                    style: _settingsLimeButton,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: Text('メニューを追加', style: SetkeepReferenceType.strong(13)),
+                  ),
+                ],
+                ),
               ),
-            )
-          : Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 12, 20, 4),
-                  child: Row(
-                    children: [
-                      Icon(Icons.drag_indicator_rounded, size: 18),
-                      SizedBox(width: 6),
-                      Text(
-                        '右端を長押しして並び替え',
-                        style: TextStyle(color: Color(0xFF6C746D)),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: ReorderableListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                    buildDefaultDragHandles: false,
-                    itemCount: _templates.length,
-                    onReorderItem: _reorder,
-                    itemBuilder: (context, index) {
-                      final template = _templates[index];
-                      return Card(
-                        key: ValueKey('managedMenu_${template.name}'),
-                        margin: const EdgeInsets.only(bottom: 10),
-                        child: ListTile(
-                          title: Text(
-                            template.name,
-                            style: const TextStyle(fontWeight: FontWeight.w900),
-                          ),
-                          subtitle: Text(
-                            '${template.exerciseNames.map(exerciseDisplayName).join('・')} ・ ${template.sets.length}セット',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          onTap: () => _rename(template),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                tooltip: '${template.name}の名前を変更',
-                                onPressed: () => _rename(template),
-                                icon: const Icon(Icons.edit_outlined),
-                              ),
-                              IconButton(
-                                tooltip: '${template.name}を削除',
-                                onPressed: () => _delete(template),
-                                icon: const Icon(Icons.delete_outline_rounded),
-                              ),
-                              ReorderableDragStartListener(
-                                key: Key('reorderMenu$index'),
-                                index: index,
-                                child: const Padding(
-                                  padding: EdgeInsets.all(8),
-                                  child: Icon(Icons.drag_handle_rounded),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
             ),
+            if (_templates.isEmpty)
+              const Expanded(child: Center(child: Text('保存したマイメニューはありません')))
+            else
+              Expanded(
+                child: ReorderableListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  buildDefaultDragHandles: false,
+                  itemCount: _templates.length,
+                  onReorderItem: _reorder,
+                  itemBuilder: (context, index) {
+                    final template = _templates[index];
+                    return Card(
+                      key: ValueKey('managedMenu_${template.name}'),
+                      margin: const EdgeInsets.only(bottom: 10),
+                      color: Colors.white,
+                      surfaceTintColor: Colors.transparent,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        leading: const _SettingsBadge(
+                          icon: Icons.fitness_center_outlined,
+                        ),
+                        title: Text(
+                          template.name,
+                          style: SetkeepReferenceType.heavy(16),
+                        ),
+                        subtitle: Text(
+                          '${template.exerciseNames.length}種目・全${template.sets.length}セット',
+                          style: SetkeepReferenceType.regular(12.5),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        onTap: () => _rename(template),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: '${template.name}の名前を変更',
+                              onPressed: () => _rename(template),
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                            IconButton(
+                              tooltip: '${template.name}を削除',
+                              onPressed: () => _delete(template),
+                              icon: const Icon(Icons.delete_outline_rounded),
+                            ),
+                            ReorderableDragStartListener(
+                              key: Key('reorderMenu$index'),
+                              index: index,
+                              child: const Padding(
+                                padding: EdgeInsets.all(8),
+                                child: Icon(Icons.drag_handle_rounded),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -3441,114 +3495,262 @@ class BodyMapPage extends StatefulWidget {
 class _BodyMapPageState extends State<BodyMapPage> {
   MuscleMapPeriod _period = MuscleMapPeriod.week;
 
+  Widget _panelSummary(
+    BuildContext context,
+    bool en,
+    int total,
+    double volume,
+  ) {
+    final style = SetkeepReferenceType.heavy(16).copyWith(color: Colors.white);
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 15,
+          runSpacing: 3,
+          children: [
+            Text(en ? '$total sets' : '$totalセット', style: style),
+            Text(
+              en
+                  ? '${formatVolumeKg(volume)} kg'
+                  : '${formatVolumeKg(volume)}kg',
+              style: style,
+            ),
+          ],
+        ),
+        const SizedBox(height: 9),
+        const SizedBox(
+          key: Key('heatmapSummaryRule'),
+          height: 1,
+          child: ColoredBox(color: Color(0xFF62686A)),
+        ),
+      ],
+    );
+    final hint = Row(
+      children: [
+        const Icon(Icons.sync_rounded, color: Color(0xFFC9D0D3), size: 22),
+        const SizedBox(width: 9),
+        const SizedBox(
+          height: 28,
+          width: 1,
+          child: ColoredBox(color: Color(0xFF555B5D)),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            en ? 'Tap to flip\nFront / Back' : 'タップで\n前面・背面を切替',
+            style: SetkeepReferenceType.regular(
+              10,
+              color: const Color(0xFFE0E4E6),
+            ).copyWith(height: 1.4),
+          ),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final left = constraints.maxWidth * .50;
+        if (MediaQuery.textScalerOf(context).scale(10) > 13 ||
+            constraints.maxWidth < 240) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: constraints.maxWidth * .72, child: summary),
+              const SizedBox(height: 8),
+              hint,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            SizedBox(width: left, child: summary),
+            SizedBox(
+              width: math.min(126, constraints.maxWidth - left - 10),
+              child: hint,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final counts = bodyPartSetCounts(widget.history, _period);
-    final muscleScores = bodyTabRelativeIntensities(counts);
-    const parts = ['胸', '背中', '脚', '肩', '腕', '腹'];
-    final maximum = parts.fold<int>(
-      1,
-      (a, part) => math.max(a, counts[part] ?? 0),
+    final en = Localizations.localeOf(context).languageCode == 'en';
+    final now = DateTime.now();
+    final counts = bodyPartSetCounts(widget.history, _period, now: now);
+    const parts = ['背中', '胸', '腕', '肩', '脚', '腹', '有酸素'];
+    const englishParts = [
+      'Back',
+      'Chest',
+      'Arms',
+      'Shoulders',
+      'Legs',
+      'Abs',
+      'Cardio',
+    ];
+    const englishPeriods = [
+      '1 week',
+      '1 month',
+      '3 months',
+      '6 months',
+      '1 year',
+    ];
+    final maximum = parts
+        .take(6)
+        .fold<int>(1, (value, part) => math.max(value, counts[part] ?? 0));
+    final cutoff = now.subtract(Duration(days: _period.days));
+    final periodWorkouts = widget.history.where(
+      (item) => !item.date.isBefore(cutoff),
     );
-    final total = counts.values.fold<int>(0, (sum, value) => sum + value);
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
-        children: [
-          const Text(
-            '3D筋肉マネキン',
-            style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 18),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: MuscleMapPeriod.values
-                  .map(
-                    (period) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        key: Key('musclePeriod${period.name}'),
-                        label: Text(period.label),
-                        selected: _period == period,
-                        onSelected: (_) => setState(() => _period = period),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            key: const Key('muscleModel3D'),
-            height: 440,
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF101820),
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Column(
+    final completed = periodWorkouts
+        .expand((item) => item.sets)
+        .where((set) => set.completed)
+        .toList();
+    final muscleScores = bodyTabRelativeIntensities(
+      counts,
+      hyrox: [
+        for (final set in completed)
+          if (set.bodyPart == 'HYROX')
+            (id: set.exerciseId, name: set.exerciseName),
+      ],
+    );
+    final total = completed.where((set) => set.recordType.usesSets).length;
+    final volume = WorkoutRecord(date: now, sets: completed).volume;
+    final cardioKm = completed
+        .where((set) => set.bodyPart == '有酸素' && set.distanceKm.isFinite)
+        .fold<double>(0, (total, set) => total + math.max(0.0, set.distanceKm));
+    return SetkeepReferenceTypeScope(
+      child: ColoredBox(
+        color: const Color(0xFFF6F6F4),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => ListView(
+              padding: EdgeInsets.fromLTRB(
+                constraints.maxWidth * .03,
+                8,
+                constraints.maxWidth * .03,
+                28,
+              ),
               children: [
-                Row(
-                  children: [
-                    Text(
-                      '${_period.label} ・ $totalセット',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const Spacer(),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Expanded(
-                  child: MuscleMannequinView(
-                    key: const ValueKey('history-body-model'),
-                    active: widget.active,
-                    scores: muscleScores,
-                    fallbackBodyPartCounts: counts,
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 9),
+                  child: Text(
+                    en ? 'Muscle heatmap' : '筋肉ヒートマップ',
+                    style: SetkeepReferenceType.heavy(20),
                   ),
                 ),
+                const SizedBox(height: 12),
+                HeatmapPeriodChoices(
+                  labels: [
+                    for (final period in MuscleMapPeriod.values)
+                      en ? englishPeriods[period.index] : period.label,
+                  ],
+                  optionKeys: [
+                    for (final period in MuscleMapPeriod.values)
+                      Key('musclePeriod${period.name}'),
+                  ],
+                  selected: _period.index,
+                  onSelected: (index) =>
+                      setState(() => _period = MuscleMapPeriod.values[index]),
+                ),
+                const SizedBox(height: 16),
+                LayoutBuilder(
+                  builder: (context, constraints) => ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: ColoredBox(
+                      key: const Key('muscleModel3D'),
+                      // Matches the native mannequin surface's solid background.
+                      color: const Color(0xFF090C0E),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 15, 0),
+                            child: _panelSummary(context, en, total, volume),
+                          ),
+                          SizedBox(
+                            height: math.max(
+                              185,
+                              constraints.maxWidth * .93 - 43,
+                            ),
+                            child: MuscleMannequinView(
+                              key: const ValueKey('history-body-model'),
+                              active: widget.active,
+                              scores: muscleScores,
+                              fallbackBodyPartCounts: counts,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                for (final (index, part) in parts.indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 7, 15, 7),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 56,
+                              height: 52,
+                              child: BodyPartIllustration(category: part),
+                            ),
+                            const SizedBox(width: 15),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          en ? englishParts[index] : part,
+                                          style: SetkeepReferenceType.heavy(17),
+                                        ),
+                                      ),
+                                      Text(
+                                        part == '有酸素'
+                                            ? '${formatWeight(cardioKm)} km'
+                                            : en
+                                            ? '${counts[part] ?? 0} sets'
+                                            : '${counts[part] ?? 0}セット',
+                                        key: Key('muscleCount$part'),
+                                        style: SetkeepReferenceType.strong(12),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  if (part != '有酸素')
+                                    LinearProgressIndicator(
+                                      value: (counts[part] ?? 0) / maximum,
+                                      minHeight: 7,
+                                      borderRadius: BorderRadius.circular(99),
+                                      backgroundColor: const Color(0xFFECECE8),
+                                      color: _muscleHeatColor(
+                                        counts[part] ?? 0,
+                                        maximum,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          ...parts.map((part) {
-            final value = counts[part] ?? 0;
-            return Card(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: _muscleHeatColor(value, maximum),
-                  child: Text(
-                    part.substring(0, 1),
-                    style: const TextStyle(
-                      color: Color(0xFF101820),
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-                title: Text(
-                  part,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                subtitle: LinearProgressIndicator(
-                  value: value / maximum,
-                  minHeight: 7,
-                  borderRadius: BorderRadius.circular(99),
-                  backgroundColor: const Color(0xFFE8EBE5),
-                  color: _muscleHeatColor(value, maximum),
-                ),
-                trailing: Text(
-                  '$valueセット',
-                  key: Key('muscleCount$part'),
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-            );
-          }),
-        ],
+        ),
       ),
     );
   }
@@ -5474,7 +5676,7 @@ void _showDeletedWorkoutUndo(
           label: '元に戻す',
           onPressed: () async {
             try {
-              await onRestore(workout);
+              await onRestore(workout.withoutFriendGymChoice());
             } catch (_) {
               messenger.showSnackBar(
                 const SnackBar(content: Text('復元できませんでした。通信状態を確認してください')),
@@ -5545,11 +5747,7 @@ class WorkoutDetailSummary extends StatelessWidget {
                           items[index].$2,
                           maxLines: 1,
                           softWrap: false,
-                          style: const TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF101820),
-                          ),
+                          style: SetkeepReferenceType.heavy(20),
                         ),
                       ),
                     ),
@@ -5560,9 +5758,9 @@ class WorkoutDetailSummary extends StatelessWidget {
                         items[index].$1,
                         maxLines: 1,
                         softWrap: false,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF777F78),
+                        style: SetkeepReferenceType.regular(
+                          10.5,
+                          color: const Color(0xFF777F78),
                         ),
                       ),
                     ),
@@ -5590,46 +5788,123 @@ class WorkoutDetailExerciseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (sets.isEmpty) return const SizedBox.shrink();
+    final first = sets.first;
+    final en = Localizations.localeOf(context).languageCode == 'en';
+    final homogeneous = sets.every((set) => set.recordType == first.recordType);
+    final reps =
+        homogeneous &&
+        const {
+          ExerciseRecordType.weightReps,
+          ExerciseRecordType.assistedReps,
+          ExerciseRecordType.bodyweightReps,
+        }.contains(first.recordType);
+    final assisted = first.recordType == ExerciseRecordType.assistedReps;
+    final timed = homogeneous && first.recordType == ExerciseRecordType.timed;
+    final weight = assisted
+        ? (en ? 'Assistance' : '補助重量')
+        : (en ? 'Weight' : '重量');
+    final textStyle = SetkeepReferenceType.heavy(14);
+    Widget cell(String text, {int flex = 1, bool heading = false}) => Expanded(
+      flex: flex,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Text(text, textAlign: TextAlign.center, style: heading ? SetkeepReferenceType.heavy(11.5) : textStyle),
+      ),
+    );
+    String weightValue(RecordedSet set) {
+      if (assisted) {
+        return '${en ? 'Assist ' : '補助 '}${formatWeight(set.weight)} kg';
+      }
+      if (set.recordType == ExerciseRecordType.bodyweightReps) {
+        return en ? 'Bodyweight' : '自重';
+      }
+      if (usesAdditionalWeight(set.exerciseName, exerciseId: set.exerciseId)) {
+        return set.weight == 0
+            ? (en ? 'Bodyweight' : '自重')
+            : '+${formatWeight(set.weight)} kg';
+      }
+      return '${formatWeight(set.weight)} kg';
+    }
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: WorkoutExerciseCardShell(
-        children: [
-          WorkoutExerciseCardHeader(
-            name: sets.first.exerciseName,
-            exerciseId: sets.first.exerciseId,
-            bodyPart: sets.first.bodyPart,
-            equipment: sets.first.equipment,
-          ),
-          const SizedBox(height: 16),
-          ...List.generate(
-            sets.length,
-            (index) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 42,
-                    child: Text(
-                      '${index + 1}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(23),
+        ),
+        child: Column(
+          children: [
+            WorkoutExerciseCardHeader(
+              name: first.exerciseName,
+              exerciseId: first.exerciseId,
+              bodyPart: first.bodyPart,
+              equipment: first.equipment,
+              neutral: true,
+            ),
+            const SizedBox(height: 8),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0F1EC),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    cell(
+                      !first.recordType.usesSets
+                          ? '#'
+                          : en
+                          ? 'Set'
+                          : 'セット',
+                      flex: 3,
+                      heading: true,
                     ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      sets[index].displaySummary,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  if (showCompletionChecks)
-                    const Icon(
-                      Icons.check_circle_rounded,
-                      color: AppColors.primaryGreenStrong,
-                    ),
-                ],
+                    if (reps) ...[
+                      cell(weight, flex: 4, heading: true),
+                      cell(en ? 'Reps' : '回数', flex: 3, heading: true),
+                    ] else
+                      cell(
+                        timed ? (en ? 'Time' : '時間') : (en ? 'Details' : '内容'),
+                        flex: 7,
+                        heading: true,
+                      ),
+                    if (showCompletionChecks) const SizedBox(width: 20),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+            for (final (index, set) in sets.indexed) ...[
+              if (index > 0) const Divider(height: 1, color: Color(0xFFECEDE9)),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  children: [
+                    cell('${index + 1}', flex: 3),
+                    if (reps) ...[
+                      cell(weightValue(set), flex: 4),
+                      cell(en ? '${set.reps}' : '${set.reps} 回', flex: 3),
+                    ] else
+                      cell(set.displaySummary, flex: 7),
+                    if (showCompletionChecks)
+                      SizedBox(
+                        width: 20,
+                        child: set.completed
+                            ? const Icon(
+                                Icons.check_circle_rounded,
+                                size: 16,
+                                color: AppColors.primaryGreenStrong,
+                              )
+                            : null,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -6131,6 +6406,87 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
   GymStore? _gymStore;
   String? _customPlaceId;
   String? _friendOwnerUserId;
+  DateTime? _friendGymChoiceAt;
+  bool _friendGymSharingAvailable = false;
+
+  DateTime? _friendGymAudienceSince;
+  DateTime? _workoutSessionCreatedAt = DateTime.now().toUtc();
+
+  bool get _usingApprovedFriendGymScope {
+    final cutoff = _friendGymAudienceSince;
+    final created = _workoutSessionCreatedAt;
+    return !widget.isEditing &&
+        _friendGymSharingAvailable &&
+        _canShareFriendGym &&
+        _friendGymChoiceAt == null &&
+        cutoff != null &&
+        created != null &&
+        !created.isBefore(cutoff) &&
+        !_workoutDate.isBefore(cutoff);
+  }
+
+  bool get _dateEligibleForGymScope {
+    final cutoff = _friendGymAudienceSince;
+    return cutoff != null && !_workoutDate.isBefore(cutoff);
+  }
+
+  bool get _sharingGymForWorkout =>
+      _gymStore != null &&
+      (_friendGymChoiceStoreId == _gymStore?.id || _usingApprovedFriendGymScope);
+
+  Future<void> _loadFriendGymSharingAvailability() async {
+    final owner = _friendOwnerUserId;
+    if (owner == null || !_ownsFriendWorkout) return;
+    try {
+      final friends = configuredFriends();
+      final profile = await friends?.profile();
+      final cutoff = _profileAllowsGymSharing(profile)
+          ? await friends?.myGymAudienceSince()
+          : null;
+      if (!mounted || owner != _friendOwnerUserId || !_ownsFriendWorkout) {
+        return;
+      }
+      setState(() {
+        _friendGymAudienceSince = cutoff;
+        _friendGymSharingAvailable = cutoff != null &&
+            _profileAllowsGymSharing(profile);
+      });
+    } catch (_) {
+      // Without known support, never imply a new choice will be published.
+    }
+  }
+
+  bool _profileAllowsGymSharing(Map<String, dynamic>? profile) =>
+      profile?['friend_gym_relationship_scope_version'] == 1 &&
+      profile?['friend_workout_gym_choice_version'] == 1 &&
+      profile?['sharing_consent_version'] == 1 &&
+      profile?['visibility'] == 'friends';
+
+  String? _friendGymChoiceStoreId;
+  bool get _ownsFriendWorkout =>
+      _friendOwnerUserId != null &&
+      SupabaseConfig.initialized &&
+      Supabase.instance.client.auth.currentUser?.id == _friendOwnerUserId;
+  bool get _canShareFriendGym =>
+      _ownsFriendWorkout &&
+      _gymStore != null &&
+      _customPlaceId == null &&
+      widget.initialWorkout?.trainerWorkoutId == null;
+  void _setFriendGymChoice(String? storeId) {
+    final now = DateTime.now().toUtc();
+    final previous = _friendGymChoiceAt;
+    _friendGymChoiceAt = previous != null && !now.isAfter(previous)
+        ? previous.add(const Duration(microseconds: 1))
+        : now;
+    _friendGymChoiceStoreId = storeId;
+  }
+
+  String? _personalGymOwner, _personalGymPlace;
+  final _personalGymSelections = <String>{};
+  String? get _personalPlaceKey => PersonalGymExercises.placeKey(
+    storeId: _gymStore?.id,
+    customPlaceId: _customPlaceId,
+  );
   bool _placeInitializing = false;
   Future<void>? _placeInitialization;
   Timer? _timer;
@@ -6202,6 +6558,11 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
     _customPlaceId = widget.isEditing
         ? widget.initialWorkout?.customPlaceId
         : null;
+    if (widget.isEditing) {
+      _friendGymChoiceAt = widget.initialWorkout!.friendGymChoiceAt;
+      _friendGymChoiceStoreId = widget.initialWorkout!.friendGymChoiceStoreId;
+      unawaited(_loadFriendGymSharingAvailability());
+    }
     final storeId = widget.isEditing ? widget.initialWorkout?.gymStoreId : null;
     if (storeId != null) {
       _gymStore = GymStore(id: storeId, chainName: '', name: _gymName ?? '店舗');
@@ -6267,6 +6628,7 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
       if (widget.initialWorkout == null && widget.resumeDraft) {
         await _loadDraft();
       }
+      if (mounted) unawaited(_loadFriendGymSharingAvailability());
     } finally {
       _placeInitializing = false;
       if (mounted && placeNotice != null && !widget.isEditing) {
@@ -6550,7 +6912,9 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
     _deletingWorkoutItem = true;
     final removed = _exercises[exerciseIndex];
     setState(() {
-      _exercises.removeAt(exerciseIndex);
+      final removed = _exercises.removeAt(exerciseIndex);
+      final form = PersonalGymExercises.machineForm(removed.exerciseId);
+      if (form != null) _personalGymSelections.remove(form.exerciseId);
       if (_exercises.every((item) => item.sets.isEmpty)) {
         _stopWorkoutTimer(keepStopped: true);
       }
@@ -6867,11 +7231,14 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
     final existingIdentities = _exercises.map((item) => item.identity).toSet();
     final menus = await WorkoutTemplatePreference.load();
     if (!mounted) return;
+    final location = _personalPlaceKey;
+    final owner = PersonalGymExercises.owner;
     final selected = await showModalBottomSheet<List<ExerciseSelection>>(
       context: context,
       showDragHandle: false,
       clipBehavior: Clip.antiAlias,
-      backgroundColor: Theme.of(context).bottomSheetTheme.backgroundColor ??
+      backgroundColor:
+          Theme.of(context).bottomSheetTheme.backgroundColor ??
           Theme.of(context).colorScheme.surface,
       isScrollControlled: true,
       useSafeArea: true,
@@ -6885,14 +7252,39 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
       ),
     );
     if (selected == null || selected.isEmpty || !mounted) return;
-    _applyExerciseSelection(selected);
+    _applyExerciseSelection(
+      selected,
+      privatePlace: location,
+      privateOwner: owner,
+    );
   }
 
-  void _applyExerciseSelection(List<ExerciseSelection> selected) {
+  void _applyExerciseSelection(
+    List<ExerciseSelection> selected, {
+    String? privatePlace,
+    String? privateOwner,
+  }) {
     setState(() {
       final names = _exercises.map((item) => item.identity).toSet();
       for (final item in selected) {
         if (!names.add(item.template.identity)) continue;
+        if (item.fromAllExercises &&
+            privatePlace != null &&
+            privatePlace == _personalPlaceKey &&
+            privateOwner == PersonalGymExercises.owner) {
+          final form = PersonalGymExercises.machineForm(
+            item.template.exerciseId,
+          );
+          if (form != null) {
+            if (_personalGymPlace != privatePlace ||
+                _personalGymOwner != privateOwner) {
+              _personalGymSelections.clear();
+            }
+            _personalGymPlace = privatePlace;
+            _personalGymOwner = privateOwner;
+            _personalGymSelections.add(form.exerciseId);
+          }
+        }
         if (item.savedSets == null) {
           _exercises.add(_exerciseFromTemplate(item.template));
         } else {
@@ -6930,6 +7322,24 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
         _inputRevision++;
         // A legacy/shared draft cannot inherit the account used to reopen it.
         _friendOwnerUserId = draft['friendOwnerUserId'] as String?;
+        final createdSession = draft['friendGymWorkoutSessionCreatedAt'];
+        _workoutSessionCreatedAt = _ownsFriendWorkout && createdSession is String
+            ? DateTime.tryParse(createdSession)?.toUtc()
+            : null;
+        final privateSource = draft['personalGymSource'];
+        if (privateSource is Map && privateSource['ids'] is List) {
+          final sourceOwner = privateSource['owner'];
+          final sourcePlace = privateSource['place'];
+          if (sourceOwner == PersonalGymExercises.owner &&
+              sourcePlace is String) {
+            _personalGymOwner = sourceOwner as String?;
+            _personalGymPlace = sourcePlace;
+            _personalGymSelections
+              ..clear()
+              ..addAll((privateSource['ids'] as List).whereType<String>());
+          }
+        }
+
         if (timerStopped) {
           _timer?.cancel();
           _timer = null;
@@ -6962,6 +7372,15 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
               ? null
               : GymStore(id: storeId, chainName: '', name: _gymName ?? '店舗');
         }
+        final choice = draft['friendGymChoiceAt'];
+        _friendGymChoiceAt = choice is String
+            ? DateTime.tryParse(choice)
+            : null;
+        _friendGymChoiceStoreId =
+            draft['friendGymChoiceStoreId'] == _gymStore?.id &&
+                _customPlaceId == null
+            ? _gymStore?.id
+            : null;
         _noteController.text = draft['note'] as String? ?? '';
         final savedDate = draft['date'] as String?;
         if (savedDate != null) _workoutDate = DateTime.parse(savedDate);
@@ -7001,9 +7420,16 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
       return;
     }
     setState(() {
+      if (_sharingGymForWorkout &&
+          (_gymStore?.id != store?.id || customId != null)) {
+        _setFriendGymChoice(null);
+      }
       _gymName = selected;
       _gymStore = store;
       _customPlaceId = customId;
+      _personalGymSelections.clear();
+      _personalGymPlace = null;
+      _personalGymOwner = null;
     });
     await _saveDraft();
   }
@@ -7061,9 +7487,21 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
       'timerStopped': _workoutTimerStopped,
       'date': _workoutDate.toIso8601String(),
       if (_friendOwnerUserId != null) 'friendOwnerUserId': _friendOwnerUserId,
+      if (_workoutSessionCreatedAt != null && _ownsFriendWorkout)
+        'friendGymWorkoutSessionCreatedAt': _workoutSessionCreatedAt!.toIso8601String(),
+      if (_friendGymChoiceAt != null)
+        'friendGymChoiceAt': _friendGymChoiceAt!.toIso8601String(),
+      if (_friendGymChoiceStoreId != null)
+        'friendGymChoiceStoreId': _friendGymChoiceStoreId,
       'note': _noteController.text,
       'gymName': _gymName,
       'gymStoreId': _gymStore?.id,
+      if (_personalGymSelections.isNotEmpty)
+        'personalGymSource': {
+          'owner': _personalGymOwner,
+          'place': _personalGymPlace,
+          'ids': _personalGymSelections.toList(),
+        },
       if (_customPlaceId != null) 'customPlaceId': _customPlaceId,
       'exercises': _exercises
           .map(
@@ -7379,6 +7817,37 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _selectWorkoutGym,
                       ),
+                      if (_canShareFriendGym &&
+                          ((_friendGymSharingAvailable && _dateEligibleForGymScope) ||
+                              _friendGymChoiceStoreId == _gymStore?.id))
+                        SwitchListTile.adaptive(
+                          key: const Key('shareFriendGymSwitch'),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            Localizations.localeOf(context).languageCode == 'en'
+                                ? 'Share gym name with friends'
+                                : 'ジム名をフレンドに公開',
+                          ),
+                          subtitle: Text(
+                            Localizations.localeOf(context).languageCode == 'en'
+                                ? 'This workout only. Shared workouts are visible to friends.'
+                                : 'この記録のみ。記録を共有しているフレンドに表示されます。',
+                          ),
+                          value: _sharingGymForWorkout,
+                          onChanged: (share) {
+                            if (!_canShareFriendGym ||
+                                (share && (!_friendGymSharingAvailable ||
+                                  !_dateEligibleForGymScope))) {
+                              return;
+                            }
+                            setState(
+                              () => _setFriendGymChoice(
+                                share ? _gymStore?.id : null,
+                              ),
+                            );
+                            unawaited(_saveDraft());
+                          },
+                        ),
                       if (_gymStore != null || _customPlaceId != null)
                         OutlinedButton.icon(
                           key: const Key('workoutGymEquipmentButton'),
@@ -7761,6 +8230,34 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
       if (!mounted) return;
       setState(() => _completing = false);
     }
+    // Recheck account sharing at the point of automatic publication.
+    // Offline or old-server saves remain local without an automatic gym tag.
+    var audienceVerified = false;
+    if (_savedRecord == null && _usingApprovedFriendGymScope) {
+      final owner = _friendOwnerUserId;
+      final store = _gymStore?.id;
+      setState(() => _completing = true);
+      try {
+        final cutoff = await configuredFriends()?.myGymAudienceSince().timeout(
+          const Duration(seconds: 4),
+        );
+        final created = _workoutSessionCreatedAt;
+        audienceVerified = mounted &&
+            !_exiting &&
+            _ownsFriendWorkout &&
+            owner == _friendOwnerUserId &&
+            store == _gymStore?.id &&
+            cutoff != null &&
+            created != null &&
+            !created.isBefore(cutoff) &&
+            !_workoutDate.isBefore(cutoff);
+      } catch (_) {
+        // The gym tag stays off; recording does not require the network.
+      } finally {
+        if (mounted) setState(() => _completing = false);
+      }
+      if (!mounted || _exiting) return;
+    }
     // Recheck after native reconciliation, before saving or clearing the draft.
     if (!_validateCompletionChecks()) return;
     _formKey.currentState?.save();
@@ -7828,6 +8325,7 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
       if (completedSetCount > 0) '$completedSetCountセット',
       if (activityCount > 0) '有酸素・移動 $activityCount件',
     ].join('・');
+    final automaticGymChoice = audienceVerified && _usingApprovedFriendGymScope;
     final record =
         _savedRecord ??
         WorkoutRecord(
@@ -7843,6 +8341,18 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
           customPlaceId: _customPlaceId,
           note: _noteController.text.trim(),
           friendOwnerUserId: _friendOwnerUserId,
+          friendGymChoiceAt: _ownsFriendWorkout
+              ? (automaticGymChoice
+                    ? DateTime.now().toUtc()
+                    : _friendGymChoiceAt)
+              : widget.initialWorkout?.friendGymChoiceAt,
+          friendGymChoiceStoreId: !_ownsFriendWorkout
+              ? widget.initialWorkout?.friendGymChoiceStoreId
+              : _canShareFriendGym &&
+                    (_friendGymChoiceStoreId == _gymStore?.id ||
+                      automaticGymChoice)
+              ? _gymStore?.id
+              : null,
           trainerWorkoutId: widget.isEditing
               ? widget.initialWorkout!.trainerWorkoutId
               : null,
@@ -7850,6 +8360,31 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
               ? widget.initialWorkout!.trainerOwnerUserId
               : null,
         );
+    final privatePlace = _personalPlaceKey;
+    final owner = PersonalGymExercises.owner;
+    final savedPlace = PersonalGymExercises.placeKey(
+      storeId: record.gymStoreId,
+      customPlaceId: record.customPlaceId,
+    );
+    final newPersonalIds =
+        privatePlace != null &&
+            privatePlace == savedPlace &&
+            privatePlace == _personalGymPlace &&
+            owner == _personalGymOwner &&
+            record.trainerWorkoutId == null
+        ? completedSets
+              .map(
+                (set) =>
+                    PersonalGymExercises.machineForm(set.exerciseId)
+                        ?.exerciseId,
+              )
+              .whereType<String>()
+              .toSet()
+              .intersection(_personalGymSelections)
+        : <String>{};
+    var addedPersonalCount = 0;
+    var personalSaveFailed = false;
+    final excludedFromPublic = {...newPersonalIds};
     setState(() => _completing = true);
     try {
       // Retry draft cleanup without inserting the already persisted record twice.
@@ -7868,10 +8403,46 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
       return;
     }
     if (!mounted) return;
-    if (!widget.isEditing) {
+    if (privatePlace != null && owner == PersonalGymExercises.owner) {
+      try {
+        // Only read the public cache. An offline add remains a private
+        // supplement; the picker hides duplicates if the master later has it.
+        final masterIds = record.gymStoreId == null
+            ? <String>{}
+            : ((await GymEquipmentCache.read(record.gymStoreId!))
+                          ?.detail
+                          .exerciseIds ??
+                      <String>{})
+                  .map(ExerciseFormCatalog.canonicalId)
+                  .toSet();
+        if (owner == PersonalGymExercises.owner) {
+          final missing = newPersonalIds.difference(masterIds);
+          excludedFromPublic.addAll(
+            (await PersonalGymExercises.read(
+              owner,
+              privatePlace,
+            )).difference(masterIds),
+          );
+          if (missing.isNotEmpty && owner == PersonalGymExercises.owner) {
+            addedPersonalCount = (await PersonalGymExercises.add(
+              owner,
+              privatePlace,
+              missing,
+            )).length;
+          }
+        }
+      } catch (_) {
+        personalSaveFailed = newPersonalIds.isNotEmpty;
+      }
+    }
+    if (!mounted) return;
+    if (!widget.isEditing && owner == PersonalGymExercises.owner) {
       await confirmWorkoutEquipment(
         context,
-        equipmentWorkoutFromRecord(record),
+        equipmentWorkoutFromRecord(
+          record,
+          excludeExerciseIds: excludedFromPublic,
+        ),
       );
       unawaited(
         syncSavedTrainingEquipment().catchError((Object error) {
@@ -7888,6 +8459,7 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
       builder: (dialogContext) => PopScope(
         canPop: false,
         child: AlertDialog(
+          scrollable: true,
           title: Text(widget.isEditing ? '修正を保存' : 'トレーニング完了'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -7896,6 +8468,10 @@ class _WorkoutPageState extends State<WorkoutPage> with WidgetsBindingObserver {
               Text(
                 '$completionCountLabelを${widget.isEditing ? '保存' : '記録'}しました。',
               ),
+              if (addedPersonalCount > 0)
+                Text('この店舗の自分用リストに$addedPersonalCount種目を追加しました。'),
+              if (personalSaveFailed)
+                const Text('記録は保存しましたが、自分用リストへの追加はできませんでした。'),
               if (!widget.isEditing && personalBests.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Container(
@@ -8730,7 +9306,12 @@ final exerciseTemplates = ExerciseFormCatalog.entries
     .toList(growable: false);
 
 class ExerciseSelection {
-  const ExerciseSelection(this.template, {this.savedSets});
+  const ExerciseSelection(
+    this.template, {
+    this.savedSets,
+    this.fromAllExercises = false,
+  });
+  final bool fromAllExercises;
   final ExerciseTemplate template;
   final List<RecordedSet>? savedSets;
 }
@@ -8859,6 +9440,7 @@ class ExercisePickerSheet extends StatefulWidget {
 class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
   bool _storeOnly = false, _storeLoading = false, _storeFailed = false;
   Set<String>? _storeIds;
+  Set<String> _personalStoreIds = {};
   List<GymExerciseEvidence> _storeEvidence = [];
   int _storeRequest = 0;
   Future<void> _filterStore(bool enabled) async {
@@ -8878,32 +9460,45 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
       _storeLoading = true;
       _storeFailed = false;
     });
+    final owner = PersonalGymExercises.owner;
+    final place = PersonalGymExercises.placeKey(
+      storeId: widget.gymStoreId,
+      customPlaceId: widget.customPlaceId,
+    );
+    Set<String> personal = {};
+    List<GymExerciseEvidence> evidence = [];
+    var failed = false;
     try {
-      final evidence = widget.gymStoreId != null
+      if (place != null) {
+        personal = await PersonalGymExercises.read(owner, place);
+      }
+      evidence = widget.gymStoreId != null
           ? (await GymEquipmentCache.load(
               GymServices.repository,
               GymStore(id: widget.gymStoreId!, chainName: '', name: '店舗'),
             )).evidence
           : await GymServices.repository.privateEvidence(widget.customPlaceId!);
-      final ids = availableForms(evidence.map((e) => e.exerciseId))
-          .map((f) => f.exerciseId)
-          .toSet();
-      if (mounted && request == _storeRequest) {
-        setState(() {
-          _storeIds = ids;
-          _storeEvidence = evidence;
-          _storeOnly = true;
-        });
-      }
     } catch (_) {
-      if (mounted && request == _storeRequest) {
-        setState(() => _storeFailed = true);
-      }
-    } finally {
-      if (mounted && request == _storeRequest) {
-        setState(() => _storeLoading = false);
-      }
+      failed = true;
     }
+    if (!mounted || request != _storeRequest) return;
+    if (owner != PersonalGymExercises.owner) {
+      setState(() => _storeLoading = false);
+      return;
+    }
+    final masterIds = availableForms(evidence.map((e) => e.exerciseId))
+        .map((f) => f.exerciseId)
+        .toSet();
+    setState(() {
+      _personalStoreIds = personal.difference(masterIds);
+      _storeIds = failed && personal.isEmpty
+          ? null
+          : {...masterIds, ...personal};
+      _storeEvidence = evidence;
+      _storeOnly = !failed || personal.isNotEmpty;
+      _storeFailed = failed;
+      _storeLoading = false;
+    });
   }
 
   static const _categories = ['胸', '背中', '肩', '腕', '脚', '腹', '有酸素', 'HYROX'];
@@ -9025,7 +9620,12 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
       if (_selected.remove(identity) != null) {
         _order.remove(identity);
       } else {
-        _selected[identity] = item;
+        _selected[identity] = ExerciseSelection(
+          item.template,
+          savedSets: item.savedSets,
+          fromAllExercises:
+              !_storeOnly && _activeMenu == null && item.savedSets == null,
+        );
         _order.add(identity);
       }
     });
@@ -9143,7 +9743,9 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                         onPressed: () => showStoreExerciseReport(
                           context,
                           widget.gymStoreId!,
-                          _storeIds ?? {},
+                          (_storeIds ?? <String>{}).difference(
+                            _personalStoreIds,
+                          ),
                         ),
                       ),
                     if (_selectedCategory != null)
@@ -9331,7 +9933,10 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                           subtitle: Text(
-                            added ? '追加済み' : '${e.bodyPart} ・ ${e.equipment}',
+                            added
+                                ? '追加済み'
+                                : '${e.bodyPart} ・ ${e.equipment}'
+                                      '${_storeOnly && _personalStoreIds.contains(e.exerciseId) ? ' ・ 自分用' : ''}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -9519,8 +10124,6 @@ class ExerciseMuscleDetailPage extends StatelessWidget {
               media: media,
               fallback: _formUnavailable('フォームガイド動画を再生できませんでした'),
             )
-          else if (form?.available == true)
-            _formUnavailable('この種目のフォームガイド動画を確認中です')
           else
             _muscleTargetGuide(scores),
           const SizedBox(height: 18),
@@ -9653,91 +10256,349 @@ class _CustomExerciseManagementPageState
       );
   }
 
+  static double _textWidth(BuildContext context, String label, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  static bool _stackedHeader(BuildContext context, double width) =>
+      48 +
+          _textWidth(
+            context,
+            'カスタム種目管理',
+            SetkeepReferenceType.subpageTitle,
+          ) +
+          10 +
+          math.max(
+            110,
+            44 +
+                _textWidth(
+                  context,
+                  '種目を追加',
+                  SetkeepReferenceType.strong(12),
+                ),
+          ) +
+          15 >
+      width;
+
+  Widget _entryAction({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) => SizedBox(
+    width: 41,
+    height: 48,
+    child: IconButton(
+      padding: EdgeInsets.zero,
+      color: const Color(0xFF333B36),
+      iconSize: 22,
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final exercises = CustomExercisePreference.exercises;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('カスタム種目管理'),
-        actions: [
-          IconButton(
-            key: const Key('addCustomExerciseButton'),
-            tooltip: 'カスタム種目を追加',
-            onPressed: _addExercise,
-            icon: const Icon(Icons.add_rounded),
+    return SetkeepReferenceTypeScope(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF6F6F4),
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(
+            SetkeepReferenceType.headerHeight(context) +
+                (_stackedHeader(context, MediaQuery.sizeOf(context).width)
+                    ? 54
+                    : 0),
           ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: exercises.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.fitness_center_rounded,
-                      size: 48,
-                      color: Color(0xFF777F78),
+          child: Material(
+            color: Colors.transparent,
+            child: SafeArea(
+              bottom: false,
+              child: Builder(
+                builder: (context) {
+                  final stacked = _stackedHeader(
+                    context,
+                    MediaQuery.sizeOf(context).width,
+                  );
+                  final title = Semantics(
+                    header: true,
+                    child: Text(
+                      'カスタム種目管理',
+                      key: const Key('customExerciseManagementTitle'),
+                      textAlign: TextAlign.center,
+                      style: SetkeepReferenceType.subpageTitle,
                     ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'カスタム種目はまだありません',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: _addExercise,
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('種目を作る'),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-              itemCount: exercises.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final exercise = exercises[index];
-                return Card(
-                  key: Key('customExercise$index'),
-                  child: ListTile(
-                    title: Text(
-                      exerciseDisplayName(
-                        exercise.name,
-                        exerciseId: exercise.exerciseId,
+                  );
+                  final add = FilledButton.icon(
+                    key: const Key('addCustomExerciseButton'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFCAF64B),
+                      foregroundColor: const Color(0xFF151A10),
+                      textStyle: SetkeepReferenceType.strong(12),
+                      minimumSize: const Size(110, 34),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 5,
                       ),
-                      style: const TextStyle(fontWeight: FontWeight.w900),
                     ),
-                    subtitle: Text(
-                      exercise.recordType.hasWeightInput
-                          ? '${exercise.bodyPart} ・ ${exercise.equipment} ・ ${formatWeight(exercise.startWeight)}kg × ${exercise.startReps}回'
-                          : '${exercise.bodyPart} ・ ${exercise.equipment} ・ ${exercise.recordType.label}',
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: '${exercise.name}を編集',
-                          onPressed: () => _editExercise(exercise),
-                          icon: const Icon(Icons.edit_outlined),
+                    onPressed: _addExercise,
+                    icon: const Icon(Icons.add_rounded, size: 16),
+                    label: const Text('種目を追加'),
+                  );
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        height: SetkeepReferenceType.headerHeight(context),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 48,
+                              child: IconButton(
+                                tooltip: MaterialLocalizations.of(
+                                  context,
+                                ).backButtonTooltip,
+                                onPressed: () => Navigator.maybePop(context),
+                                icon: const Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  size: 19,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: stacked ? 0 : 10,
+                                ),
+                                child: title,
+                              ),
+                            ),
+                            if (stacked)
+                              const SizedBox(width: 48)
+                            else ...[
+                              add,
+                              const SizedBox(width: 15),
+                            ],
+                          ],
                         ),
-                        IconButton(
-                          tooltip: '${exercise.name}を削除',
-                          onPressed: () => _deleteExercise(exercise),
-                          icon: const Icon(Icons.delete_outline_rounded),
+                      ),
+                      if (stacked)
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 15),
+                            child: add,
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
+          ),
+        ),
+        body: exercises.isEmpty
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.fitness_center_rounded,
+                        size: 48,
+                        color: Color(0xFF777F78),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'カスタム種目はまだありません',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: _addExercise,
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('種目を作る'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 32),
+                itemCount: exercises.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final exercise = exercises[index];
+                  final name = exerciseDisplayName(
+                    exercise.name,
+                    exerciseId: exercise.exerciseId,
+                  );
+                  final record = exercise.recordType.hasWeightInput
+                      ? '${formatWeight(exercise.startWeight)}kg × ${exercise.startReps}回'
+                      : exercise.recordType.label;
+                  final actions = [
+                    _entryAction(
+                      tooltip: '${exercise.name}を編集',
+                      icon: Icons.edit_outlined,
+                      onPressed: () => _editExercise(exercise),
+                    ),
+                    _entryAction(
+                      tooltip: '${exercise.name}を削除',
+                      icon: Icons.delete_outline_rounded,
+                      onPressed: () => _deleteExercise(exercise),
+                    ),
+                  ];
+                  final recordStyle = SetkeepReferenceType.regular(12.5)
+                      .copyWith(height: 1.2, fontWeight: FontWeight.w400);
+                  final actionsBelow =
+                      MediaQuery.sizeOf(context).width - 186 <
+                      _textWidth(context, record, recordStyle);
+                  final row = Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF2F9D8),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        alignment: Alignment.center,
+                        child: const CustomPaint(
+                          size: Size.square(24),
+                          painter: _CustomExerciseDumbbell(),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final style = SetkeepReferenceType.heavy(16);
+                                // Keep the name intact when it fits. When it
+                                // doesn't, prefer a word boundary to a random
+                                // mid-word line break for mixed exercise names.
+                                final nameWidth = _textWidth(
+                                  context,
+                                  name,
+                                  style,
+                                );
+                                if (nameWidth <= constraints.maxWidth ||
+                                    !name.contains(' ')) {
+                                  return Text(name, style: style);
+                                }
+                                return Semantics(
+                                  label: name,
+                                  excludeSemantics: true,
+                                  child: Wrap(
+                                    spacing: _textWidth(context, ' ', style),
+                                    children: [
+                                      for (final word in name.split(' '))
+                                        if (word.isNotEmpty)
+                                          Text(word, style: style),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 5),
+                            Wrap(
+                              spacing: 9,
+                              runSpacing: 2,
+                              children: [
+                                for (final text in [
+                                  exercise.bodyPart,
+                                  exercise.equipment,
+                                  record,
+                                ])
+                                  Text(
+                                    text,
+                                    style: recordStyle,
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (!actionsBelow) ...[
+                        const SizedBox(width: 4),
+                        ...actions,
+                      ],
+                    ],
+                  );
+                  return Container(
+                    key: Key('customExercise$index'),
+                    constraints: const BoxConstraints(minHeight: 67),
+                    padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: actionsBelow
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              row,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: actions,
+                              ),
+                            ],
+                          )
+                        : row,
+                  );
+                },
+              ),
+      ),
     );
   }
+}
+
+class _CustomExerciseDumbbell extends CustomPainter {
+  const _CustomExerciseDumbbell();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = const Color(0xFF30392A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(-math.pi / 4);
+    canvas.drawLine(const Offset(-4, 0), const Offset(4, 0), stroke);
+    for (final side in [-1, 1]) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(side * 5.8, 0), width: 3.5, height: 13),
+          const Radius.circular(1.4),
+        ),
+        stroke,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(side * 9, 0), width: 2.6, height: 8),
+          const Radius.circular(1.2),
+        ),
+        stroke,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CustomExerciseDumbbell oldDelegate) => false;
 }
 
 class _ExerciseEditorDialog extends StatefulWidget {
@@ -10048,6 +10909,7 @@ class WorkoutExerciseCardHeader extends StatelessWidget {
     this.trailing,
     this.titleKey,
     this.containerKey,
+    this.neutral = false,
   });
 
   final String name;
@@ -10057,13 +10919,14 @@ class WorkoutExerciseCardHeader extends StatelessWidget {
   final Widget? trailing;
   final Key? titleKey;
   final Key? containerKey;
+  final bool neutral;
 
   @override
   Widget build(BuildContext context) => Container(
     key: containerKey,
-    padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+    padding: EdgeInsets.fromLTRB(neutral ? 6 : 12, 8, 4, 8),
     decoration: BoxDecoration(
-      color: FamilyPalette.of(context).accent,
+      color: neutral ? Colors.transparent : FamilyPalette.of(context).accent,
       borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
@@ -10073,6 +10936,7 @@ class WorkoutExerciseCardHeader extends StatelessWidget {
             'workoutExerciseGuide${exerciseIdentity(exerciseId, name)}',
           ),
           exerciseId: exerciseId,
+          dimension: neutral ? 49 : ExerciseListThumbnail.size,
           onTap: () {
             FocusManager.instance.primaryFocus?.unfocus();
             final form = ExerciseFormCatalog.resolve(exerciseId, name);
@@ -10093,7 +10957,7 @@ class WorkoutExerciseCardHeader extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: neutral ? 16 : 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -10104,12 +10968,17 @@ class WorkoutExerciseCardHeader extends StatelessWidget {
                     name,
                     exerciseId: exerciseId,
                   );
-                  const baseStyle = TextStyle(
-                    color: Color(0xFF101820),
-                    fontWeight: FontWeight.w900,
-                  );
-                  var fontSize = 16.0;
-                  for (final size in [18.0, 17.0, 16.0]) {
+                  final baseStyle = neutral
+                      ? SetkeepReferenceType.heavy(17)
+                      : const TextStyle(
+                          color: Color(0xFF101820),
+                          fontWeight: FontWeight.w900,
+                        );
+                  var fontSize = neutral ? 12.0 : 16.0;
+                  final sizes = neutral
+                      ? [17.0, 16.0, 15.0, 14.0, 13.0, 12.5, 12.0]
+                      : [18.0, 17.0, 16.0];
+                  for (final size in sizes) {
                     final painter = TextPainter(
                       text: TextSpan(
                         text: title,
@@ -10132,8 +11001,8 @@ class WorkoutExerciseCardHeader extends StatelessWidget {
                   return Text(
                     title,
                     key: titleKey,
-                    maxLines: 1,
-                    softWrap: false,
+                    maxLines: neutral ? 2 : 1,
+                    softWrap: neutral,
                     overflow: TextOverflow.ellipsis,
                     style: baseStyle.copyWith(fontSize: fontSize),
                   );
@@ -10146,10 +11015,12 @@ class WorkoutExerciseCardHeader extends StatelessWidget {
                     bodyPart,
                     equipment,
                   ].where((value) => value.isNotEmpty).join(' ・ '),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF101820),
-                  ),
+                  style: neutral
+                      ? SetkeepReferenceType.regular(12)
+                      : const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF101820),
+                        ),
                 ),
               ],
             ],
@@ -10726,25 +11597,28 @@ Future<void> syncSavedTrainingEquipment() async {
   );
 }
 
-EquipmentWorkout equipmentWorkoutFromRecord(WorkoutRecord record) =>
-    EquipmentWorkout(
-      key: record.date.toIso8601String(),
-      storeId: record.customPlaceId == null ? record.gymStoreId : null,
-      completed: record.trainerWorkoutId == null,
-      exercises: {
-        for (final set in record.sets)
-          if (set.completed &&
-              set.hasRequiredValues &&
-              set.exerciseId != null &&
-              ExerciseFormCatalog.byId.containsKey(set.exerciseId))
-            ExerciseFormCatalog.canonicalId(
-              set.exerciseId!,
-            ): exerciseDisplayName(
-              set.exerciseName,
-              exerciseId: set.exerciseId,
-            ),
-      },
-    );
+EquipmentWorkout equipmentWorkoutFromRecord(
+  WorkoutRecord record, {
+  Set<String> excludeExerciseIds = const {},
+}) => EquipmentWorkout(
+  key: record.date.toIso8601String(),
+  storeId: record.customPlaceId == null ? record.gymStoreId : null,
+  completed: record.trainerWorkoutId == null,
+  exercises: {
+    for (final set in record.sets)
+      if (set.completed &&
+          set.hasRequiredValues &&
+          set.exerciseId != null &&
+          ExerciseFormCatalog.byId.containsKey(set.exerciseId) &&
+          !excludeExerciseIds.contains(
+            ExerciseFormCatalog.canonicalId(set.exerciseId!),
+          ))
+        ExerciseFormCatalog.canonicalId(set.exerciseId!): exerciseDisplayName(
+          set.exerciseName,
+          exerciseId: set.exerciseId,
+        ),
+  },
+);
 
 class WorkoutRecord {
   const WorkoutRecord({
@@ -10758,6 +11632,8 @@ class WorkoutRecord {
     this.trainerWorkoutId,
     this.trainerOwnerUserId,
     this.friendOwnerUserId,
+    this.friendGymChoiceAt,
+    this.friendGymChoiceStoreId,
   });
 
   final DateTime date;
@@ -10776,6 +11652,11 @@ class WorkoutRecord {
   /// does not partition or hide the device's existing local history.
   final String? friendOwnerUserId;
 
+  /// A null timestamp is a legacy/no-choice record, while a timestamp paired
+  /// with a null store explicitly withdraws an earlier per-record choice.
+  final DateTime? friendGymChoiceAt;
+  final String? friendGymChoiceStoreId;
+
   WorkoutRecord withFriendOwner(String? owner) => WorkoutRecord(
     date: date,
     sets: sets,
@@ -10787,7 +11668,32 @@ class WorkoutRecord {
     trainerWorkoutId: trainerWorkoutId,
     trainerOwnerUserId: trainerOwnerUserId,
     friendOwnerUserId: owner,
+    friendGymChoiceAt: owner == friendOwnerUserId ? friendGymChoiceAt : null,
+    friendGymChoiceStoreId: owner == friendOwnerUserId
+        ? friendGymChoiceStoreId
+        : null,
   );
+
+  WorkoutRecord withoutFriendGymChoice() {
+    final previous = friendGymChoiceAt;
+    if (friendGymChoiceStoreId == null || previous == null) return this;
+    final now = DateTime.now().toUtc();
+    return WorkoutRecord(
+      date: date,
+      sets: sets,
+      durationSeconds: durationSeconds,
+      gymName: gymName,
+      gymStoreId: gymStoreId,
+      customPlaceId: customPlaceId,
+      note: note,
+      trainerWorkoutId: trainerWorkoutId,
+      trainerOwnerUserId: trainerOwnerUserId,
+      friendOwnerUserId: friendOwnerUserId,
+      friendGymChoiceAt: now.isAfter(previous)
+          ? now
+          : previous.add(const Duration(microseconds: 1)),
+    );
+  }
 
   Map<String, List<RecordedSet>> get exerciseGroups => groupRecordedSets(sets);
   List<String> get exerciseNames => exerciseGroups.values
@@ -10855,6 +11761,12 @@ class WorkoutRecord {
     trainerWorkoutId: json['trainerWorkoutId'] as String?,
     trainerOwnerUserId: json['trainerOwnerUserId'] as String?,
     friendOwnerUserId: json['friendOwnerUserId'] as String?,
+    friendGymChoiceAt: json['friendGymChoiceAt'] is String
+        ? DateTime.tryParse(json['friendGymChoiceAt'] as String)
+        : null,
+    friendGymChoiceStoreId: json['friendGymChoiceStoreId'] is String
+        ? json['friendGymChoiceStoreId'] as String
+        : null,
     sets: (json['sets'] as List<dynamic>)
         .map((item) => RecordedSet.fromJson(item as Map<String, dynamic>))
         .toList(),
@@ -10880,6 +11792,10 @@ class WorkoutRecord {
     if (trainerWorkoutId != null) 'trainerWorkoutId': trainerWorkoutId,
     if (trainerOwnerUserId != null) 'trainerOwnerUserId': trainerOwnerUserId,
     if (friendOwnerUserId != null) 'friendOwnerUserId': friendOwnerUserId,
+    if (friendGymChoiceAt != null)
+      'friendGymChoiceAt': friendGymChoiceAt!.toUtc().toIso8601String(),
+    if (friendGymChoiceStoreId != null)
+      'friendGymChoiceStoreId': friendGymChoiceStoreId,
     'sets': sets.map((set) => set.toJson()).toList(),
   };
 }
@@ -12143,54 +13059,160 @@ class BackupDataManagementPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('バックアップ・データ管理')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                ListTile(
-                  key: const Key('exportBackupFile'),
-                  leading: const Icon(Icons.ios_share_rounded),
-                  title: const Text('バックアップを書き出す'),
-                  subtitle: const Text('トレーニングデータをファイルに保存・共有'),
-                  onTap: () => onExport(context),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  key: const Key('importBackupFile'),
-                  leading: const Icon(Icons.folder_open_rounded),
-                  title: const Text('バックアップから復元'),
-                  subtitle: const Text('バックアップファイルからデータを復元'),
-                  onTap: () => onImportFile(context),
-                ),
-              ],
+    return SetkeepReferenceTypeScope(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF6F6F4),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFFF6F6F4),
+          surfaceTintColor: Colors.transparent,
+          centerTitle: true,
+          toolbarHeight: SetkeepReferenceType.headerHeight(context),
+          actions: const [SizedBox(width: 56)],
+          titleSpacing: 4,
+          leading: IconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          ),
+          title: Text(
+            'バックアップ・データ管理',
+            key: const Key('backupDataManagementTitle'),
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.visible,
+            style: SetkeepReferenceType.subpageTitle,
+          ),
+        ),
+        body: LayoutBuilder(
+          builder: (context, constraints) => ListView(
+            padding: EdgeInsets.fromLTRB(
+              constraints.maxWidth * 0.05,
+              18,
+              constraints.maxWidth * 0.05,
+              32,
             ),
+            children: [
+              Material(
+                key: const Key('localBackupSection'),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    _fileAction(
+                      key: const Key('exportBackupFile'),
+                      icon: Icons.ios_share_rounded,
+                      title: 'バックアップを書き出す',
+                      description: 'トレーニングデータをファイルに保存・共有',
+                      onTap: () => onExport(context),
+                    ),
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xFFE4E5E2),
+                    ),
+                    _fileAction(
+                      key: const Key('importBackupFile'),
+                      icon: Icons.folder_open_rounded,
+                      title: 'バックアップから復元',
+                      description: 'バックアップファイルからデータを復元',
+                      onTap: () => onImportFile(context),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              _InlineProfileCloudBackup(onSync: onCloudSync),
+            ],
           ),
-          const SizedBox(height: 20),
-          CloudBackupSection(
-            premium: SupabaseSyncService.canUseCloud,
-            onOpen: onCloudSync == null || !SupabaseConfig.initialized
-                ? null
-                : () {
-                    SupabaseSyncService.requirePremium();
-                    Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (_) => CloudAccountPage(
-                          historyCount: historyCount,
-                          onSyncRequested: onCloudSync!,
-                        ),
-                      ),
-                    );
-                  },
-          ),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _fileAction({
+    required Key key,
+    required IconData icon,
+    required String title,
+    required String description,
+    required VoidCallback onTap,
+  }) => Semantics(
+    button: true,
+    child: InkWell(
+      key: key,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 72),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          child: Row(
+            children: [
+              Icon(icon, size: 24, color: const Color(0xFF3E453D)),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: SetkeepReferenceType.heavy(14)),
+                    const SizedBox(height: 5),
+                    Text(description, style: _backupBody(11.5)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+TextStyle _backupBody(
+  double size, {
+  Color color = const Color(0xFF4B504A),
+}) => SetkeepReferenceType.regular(size, color: color)
+    .copyWith(fontWeight: FontWeight.w400, height: 1.3);
+
+class _InlineProfileCloudBackup extends StatefulWidget {
+  const _InlineProfileCloudBackup({this.onSync});
+  final Future<int> Function()? onSync;
+  @override
+  State<_InlineProfileCloudBackup> createState() =>
+      _InlineProfileCloudBackupState();
+}
+
+class _InlineProfileCloudBackupState extends State<_InlineProfileCloudBackup> {
+  bool _busy = false;
+  Future<void> _sync() async {
+    if (_busy || widget.onSync == null || PersonalGymExercises.owner == null) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      SupabaseSyncService.requirePremium();
+      final count = await widget.onSync!();
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('$count件の記録を同期しました')));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('同期できませんでした。再度お試しください。')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => CloudBackupSection(
+    premium: SupabaseSyncService.canUseCloud,
+    onOpen:
+        !_busy && widget.onSync != null && PersonalGymExercises.owner != null
+        ? _sync
+        : null,
+  );
 }
 
 /// Only this area is locked; local file actions stay available above it.
@@ -12202,6 +13224,11 @@ class CloudBackupSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     key: const Key('cloudBackupSection'),
+    margin: EdgeInsets.zero,
+    color: Colors.white,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
     child: Padding(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -12209,38 +13236,106 @@ class CloudBackupSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'クラウドバックアップ',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                  style: SetkeepReferenceType.heavy(16),
                 ),
               ),
-              if (!premium) const Icon(Icons.lock_outline, size: 18),
-              const Text(' Premium'),
+              const SizedBox(width: 8),
+              if (!premium) ...[
+                const Icon(
+                  Icons.lock_outline,
+                  size: 17,
+                  color: Color(0xFF101418),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                'Premium',
+                style: _backupBody(12, color: const Color(0xFF101418)),
+              ),
             ],
           ),
+          const SizedBox(height: 12),
+          Text(
+            'トレーニング記録をクラウドに保存・復元できます。',
+            style: _backupBody(11.5),
+          ),
           const SizedBox(height: 10),
-          Opacity(
-            opacity: premium ? 1 : 0.45,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Container(
+            key: const Key('cloudBackupBenefits'),
+            padding: const EdgeInsets.fromLTRB(12, 9, 10, 10),
+            constraints: const BoxConstraints(minHeight: 77),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F7E7),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
               children: [
-                const Text('クラウドにトレーニング記録をバックアップ・復元'),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  key: const Key('cloudBackupButton'),
-                  onPressed: premium ? onOpen : null,
-                  icon: const Icon(Icons.cloud_sync_outlined),
-                  label: const Text('クラウドを開く'),
+                const Icon(
+                  Icons.cloud_download_outlined,
+                  size: 31,
+                  color: Color(0xFF3E453D),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'クラウド保存のメリット',
+                        style: SetkeepReferenceType.heavy(12),
+                      ),
+                      const SizedBox(height: 7),
+                      _benefit('機種変更や端末の紛失時でもデータを復元できる'),
+                      const SizedBox(height: 6),
+                      _benefit('複数の端末でデータを共有できる'),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            key: const Key('cloudBackupButton'),
+            onPressed: premium ? onOpen : null,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(149, 40),
+              disabledBackgroundColor: const Color(0xFFF0F0EF),
+              disabledForegroundColor: const Color(0xFFBFC2BE),
+              textStyle: _backupBody(12),
+            ),
+            icon: const Icon(Icons.cloud_sync_outlined, size: 18),
+            label: const Text('クラウドを開く'),
+          ),
           if (!premium)
-            const Text('Premium限定・現在準備中', style: TextStyle(fontSize: 12)),
+            Text(
+              'Premium限定・現在準備中',
+              style: _backupBody(10, color: const Color(0xFF101418)),
+            ),
         ],
       ),
     ),
+  );
+
+  Widget _benefit(String label) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Icon(
+        Icons.check_circle_outline_rounded,
+        size: 15,
+        color: Color(0xFF72983E),
+      ),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(
+          label,
+          style: _backupBody(9.5, color: const Color(0xFF20251E)),
+        ),
+      ),
+    ],
   );
 }
 
@@ -12367,7 +13462,7 @@ class _ProfileNameCardState extends State<_ProfileNameCard> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
       child: Row(
         children: [
           InkWell(
@@ -12393,26 +13488,21 @@ class _ProfileNameCardState extends State<_ProfileNameCard> {
                   key: const Key('profileDisplayName'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                const Text(
-                  '今日の1セットを積み上げよう',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: Color(0xFF777F78)),
+                  style: SetkeepReferenceType.heavy(23),
                 ),
               ],
             ),
           ),
-          IconButton(
+          OutlinedButton.icon(
             key: const Key('editProfileDisplayName'),
-            tooltip: 'プロフィールを編集',
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 11),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              side: const BorderSide(color: Color(0xFF101418), width: .9),
+            ),
             onPressed: _loaded && !_editing ? _edit : null,
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined, size: 18),
+            label: const Text('編集'),
           ),
         ],
       ),
@@ -12424,6 +13514,7 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({
     super.key,
     this.onTrainerLinked,
+    this.accountAuth,
     required this.selectedGym,
     required this.history,
     required this.onSyncRequested,
@@ -12467,157 +13558,118 @@ class ProfilePage extends StatelessWidget {
   onWorkoutTemplatesChanged;
   final Future<void> Function(String?) onSelectedGymChanged;
 
+  final AccountAuthService? accountAuth;
+
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
-        children: [
-          const Text(
-            'マイページ',
-            style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 22),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Column(
-              children: [
+    return SetkeepReferenceTypeScope(
+      child: ColoredBox(
+        color: const Color(0xFFF5F5F1),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 22, 16, 26),
+            children: [
+              Text('マイページ', style: SetkeepReferenceType.heavy(22)),
+              const SizedBox(height: 14),
+              _settingsCard(
                 _ProfileNameCard(key: ValueKey(configuredFriends()?.userId)),
-                const Divider(height: 1, thickness: 0.5),
-                ListTile(
-                  key: const Key('accountButton'),
-                  leading: const Icon(Icons.manage_accounts_outlined),
-                  title: const Text('アカウント'),
-                  subtitle: const Text('メールで登録・ログイン'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push<void>(
+              ),
+              const SizedBox(height: 7),
+              _trainingSettingsCard(context),
+              _settingsTile(
+                key: const Key('registeredGymsButton'),
+                icon: Icons.location_on_outlined,
+                title: '利用場所',
+                subtitle: '自宅・登録店舗・いつもの場所を設定',
+                onTap: () async {
+                  await Navigator.push<void>(
+                    context,
                     MaterialPageRoute(
-                      builder: (_) => CloudAccountPage(
-                        historyCount: history.length,
-                        onSyncRequested: onSyncRequested,
+                      builder: (_) => const RegisteredGymsPage(),
+                    ),
+                  );
+                  final place = await TrainingPlacePreference.load();
+                  if (context.mounted) await onSelectedGymChanged(place.name);
+                },
+              ),
+              _settingsTile(
+                key: const Key('trainerQrButton'),
+                icon: Icons.qr_code_scanner_rounded,
+                title: 'SETKEEP TRAINERと連携',
+                subtitle: trainerPublicAccessEnabled
+                    ? '招待の承認・記録の共有・代理記録の自動同期'
+                    : null,
+                subtitleContent: trainerPublicAccessEnabled
+                    ? null
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEDEEE9),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
+                            child: Text('準備中', style: SetkeepReferenceType.regular(11.5)),
+                          ),
+                        ),
                       ),
+                trailing: trainerPublicAccessEnabled
+                    ? null
+                    : const Icon(Icons.info_outline_rounded),
+                onTap: trainerPublicAccessEnabled
+                    ? () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => TrainerSharingPage(
+                            history: history.map((w) => w.toJson()).toList(),
+                            onLinked: onTrainerLinked,
+                          ),
+                        ),
+                      )
+                    : () => showTrainerComingSoon(context),
+              ),
+              _sectionTitle('その他'),
+              _settingsTile(
+                key: const Key('backupDataManagementButton'),
+                icon: Icons.backup_outlined,
+                title: 'バックアップ・データ管理',
+                subtitle: 'クラウドバックアップ・書き出し・復元',
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => BackupDataManagementPage(
+                      onExport: _shareBackup,
+                      onImportFile: _restoreFromFile,
+                      onCloudSync: onSyncRequested,
+                      historyCount: history.length,
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          _sectionTitle('トレーニング設定'),
-          _trainingSettingsCard(context),
-          _sectionTitle('利用場所'),
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: ListTile(
-              key: const Key('registeredGymsButton'),
-              leading: const Icon(Icons.location_on_outlined),
-              title: const Text('利用場所'),
-              subtitle: const Text('自宅・登録店舗・いつもの場所を設定'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                await Navigator.push<void>(
-                  context,
-                  MaterialPageRoute(builder: (_) => const RegisteredGymsPage()),
-                );
-                final place = await TrainingPlacePreference.load();
-                if (context.mounted) await onSelectedGymChanged(place.name);
-              },
-            ),
-          ),
-          _sectionTitle('SETKEEP TRAINER連携'),
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: ListTile(
-              key: const Key('trainerQrButton'),
-              leading: const Icon(Icons.qr_code_scanner_rounded),
-              title: const Text('SETKEEP TRAINERと連携'),
-              subtitle: Text(
-                trainerPublicAccessEnabled
-                    ? (Localizations.localeOf(context).languageCode == 'en'
-                          ? 'Invitations, shared records and automatic sync'
-                          : '招待の承認・記録の共有・代理記録の自動同期')
-                    : (Localizations.localeOf(context).languageCode == 'en'
-                          ? 'Coming soon'
-                          : '準備中'),
               ),
-              trailing: trainerPublicAccessEnabled
-                  ? const Icon(Icons.chevron_right_rounded)
-                  : const Icon(Icons.info_outline_rounded),
-              onTap: trainerPublicAccessEnabled
-                  ? () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (_) => TrainerSharingPage(
-                          history: history.map((w) => w.toJson()).toList(),
-                          onLinked: onTrainerLinked,
-                        ),
-                      ),
-                    )
-                  : () => showTrainerComingSoon(context),
-            ),
-          ),
-          _sectionTitle('その他設定'),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Column(
-              children: [
-                const AdsPrivacyTile(),
-                ListTile(
-                  key: const Key('contactButton'),
-                  leading: const Icon(Icons.support_agent_rounded),
-                  title: const Text('お問い合わせ'),
-                  subtitle: const Text('不具合報告・機能要望・その他'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(builder: (_) => const ContactPage()),
-                  ),
-                ),
-                const Divider(height: 1, thickness: 0.5),
-                ListTile(
-                  key: const Key('appAboutButton'),
-                  leading: const Icon(Icons.info_outline_rounded),
-                  title: const Text('アプリについて'),
-                  subtitle: const Text('$appDisplayName ・ バージョン $appVersion'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(builder: (_) => const AppAboutPage()),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          _sectionTitle('バックアップ・データ管理'),
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: ListTile(
-              key: const Key('backupDataManagementButton'),
-              leading: const Icon(Icons.backup_outlined),
-              title: const Text('バックアップ・データ管理'),
-              subtitle: const Text('書き出し・復元'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => BackupDataManagementPage(
-                    onExport: _shareBackup,
-                    onImportFile: _restoreFromFile,
-                    onCloudSync: onSyncRequested,
-                    historyCount: history.length,
+              _settingsTile(
+                key: const Key('contactButton'),
+                icon: Icons.support_agent_rounded,
+                title: 'お問い合わせ',
+                subtitle: '不具合報告・機能要望・その他',
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => const ContactPage(),
                   ),
                 ),
               ),
-            ),
+              _settingsTile(
+                key: const Key('appAboutButton'),
+                icon: Icons.info_outline_rounded,
+                title: 'アプリについて',
+                subtitle: '$appDisplayName ・ バージョン $appVersion',
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(builder: (_) => const AppAboutPage()),
+                ),
+              ),
+              const AdsPrivacyTile(),
+              ProfileAccountActions(auth: accountAuth),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -12630,40 +13682,37 @@ class ProfilePage extends StatelessWidget {
     ),
   );
 
-  Widget _trainingSettingsCard(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-    child: Column(
-      children: [
-        ListTile(
-          key: const Key('trainingSettingsButton'),
-          leading: const Icon(Icons.fitness_center_rounded),
-          title: const Text('トレーニング設定'),
-          subtitle: const Text('セット完了チェック・休憩・トレーニング時間'),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute(
-              builder: (_) => TrainingSettingsPage(
-                completionCheckEnabled: completionCheckEnabled,
-                workoutTimerEnabled: workoutTimerEnabled,
-                workoutDurationEnabled: workoutDurationEnabled,
-                restTimerEnabled: restTimerEnabled,
-                restTimerSeconds: restTimerSeconds,
-                workoutTemplates: workoutTemplates,
-                onCompletionCheckEnabledChanged:
-                    onCompletionCheckEnabledChanged,
-                onWorkoutTimerEnabledChanged: onWorkoutTimerEnabledChanged,
-                onWorkoutDurationEnabledChanged:
-                    onWorkoutDurationEnabledChanged,
-                onRestTimerEnabledChanged: onRestTimerEnabledChanged,
-                onRestTimerSecondsChanged: onRestTimerSecondsChanged,
-                onWorkoutTemplatesChanged: onWorkoutTemplatesChanged,
-                onCustomExercisesChanged: onCustomExercisesChanged,
-              ),
-            ),
+  Widget _trainingSettingsCard(BuildContext context) => _settingsCard(
+    ListTile(
+      key: const Key('trainingSettingsButton'),
+      minTileHeight: 57,
+      minVerticalPadding: 4,
+      leading: const Icon(Icons.fitness_center_rounded),
+      title: Text('トレーニング設定', style: SetkeepReferenceType.heavy(15)),
+      subtitle: const Text(
+        'セット完了チェック・休憩・トレーニング時間',
+        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w400, color: Color(0xFF535B55)),
+      ),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => TrainingSettingsPage(
+            completionCheckEnabled: completionCheckEnabled,
+            workoutTimerEnabled: workoutTimerEnabled,
+            workoutDurationEnabled: workoutDurationEnabled,
+            restTimerEnabled: restTimerEnabled,
+            restTimerSeconds: restTimerSeconds,
+            workoutTemplates: workoutTemplates,
+            onCompletionCheckEnabledChanged: onCompletionCheckEnabledChanged,
+            onWorkoutTimerEnabledChanged: onWorkoutTimerEnabledChanged,
+            onWorkoutDurationEnabledChanged: onWorkoutDurationEnabledChanged,
+            onRestTimerEnabledChanged: onRestTimerEnabledChanged,
+            onRestTimerSecondsChanged: onRestTimerSecondsChanged,
+            onWorkoutTemplatesChanged: onWorkoutTemplatesChanged,
+            onCustomExercisesChanged: onCustomExercisesChanged,
           ),
         ),
-      ],
+      ),
     ),
   );
 
@@ -13000,123 +14049,297 @@ class _TrainingSettingsPageState extends State<TrainingSettingsPage> {
     widget.onRestTimerSecondsChanged(seconds);
   }
 
+  Widget _trainingReferenceCard(Widget tile) => Card(
+    color: Colors.white,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    margin: const EdgeInsets.only(bottom: 1.5),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    clipBehavior: Clip.antiAlias,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 62),
+      child: tile,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('トレーニング設定')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        children: [
-          Card(
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Column(
-              children: [
-                SwitchListTile(
-                  key: const Key('completionCheckSwitch'),
-                  secondary: const Icon(Icons.check_circle_outline_rounded),
-                  title: const Text('セット完了チェック'),
-                  subtitle: Text(
-                    _completionCheckEnabled ? '丸チェックを表示' : '入力した全セットを記録',
-                  ),
-                  value: _completionCheckEnabled,
-                  onChanged: (enabled) {
-                    setState(() {
-                      _completionCheckEnabled = enabled;
-                      if (!enabled) _restTimerEnabled = false;
-                    });
-                    widget.onCompletionCheckEnabledChanged(enabled);
-                  },
+    return SetkeepReferenceTypeScope(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5F1),
+        appBar: AppBar(
+          centerTitle: true,
+          title: Text('トレーニング設定', style: SetkeepReferenceType.subpageTitle),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(13, 12, 13, 32),
+          children: [
+            _trainingReferenceCard(SwitchListTile(
+              key: const Key('completionCheckSwitch'),
+              activeThumbColor: Colors.white,
+              activeTrackColor: const Color(0xFF101820),
+              secondary: const Icon(Icons.check_circle_outline_rounded),
+              title: Text(
+                'セット完了チェック',
+                style: SetkeepReferenceType.heavy(15),
+              ),
+              subtitle: Text(
+                _completionCheckEnabled ? '丸チェックを表示' : '入力した全セットを記録',
+                style: SetkeepReferenceType.regular(11.5),
+              ),
+              value: _completionCheckEnabled,
+              onChanged: (enabled) {
+                setState(() {
+                  _completionCheckEnabled = enabled;
+                  if (!enabled) _restTimerEnabled = false;
+                });
+                widget.onCompletionCheckEnabledChanged(enabled);
+              },
+            )),
+            if (_completionCheckEnabled) ...[
+              _trainingReferenceCard(SwitchListTile(
+                key: const Key('restTimerSwitch'),
+                activeThumbColor: Colors.white,
+                activeTrackColor: const Color(0xFF101820),
+                secondary: const Icon(Icons.timer_outlined),
+                title: Text(
+                  '休憩タイマー',
+                  style: SetkeepReferenceType.heavy(15),
                 ),
-                if (_completionCheckEnabled) ...[
-                  const Divider(height: 1, thickness: 0.5),
-                  SwitchListTile(
-                    key: const Key('restTimerSwitch'),
-                    secondary: const Icon(Icons.timer_outlined),
-                    title: const Text('休憩タイマー'),
-                    subtitle: Text(_restTimerEnabled ? 'セット完了後に開始' : '使用しない'),
-                    value: _restTimerEnabled,
-                    onChanged: (enabled) {
-                      setState(() => _restTimerEnabled = enabled);
-                      widget.onRestTimerEnabledChanged(enabled);
-                    },
+                subtitle: Text(_restTimerEnabled ? 'セット完了後に開始' : '使用しない', style: SetkeepReferenceType.regular(11.5)),
+                value: _restTimerEnabled,
+                onChanged: (enabled) {
+                  setState(() => _restTimerEnabled = enabled);
+                  widget.onRestTimerEnabledChanged(enabled);
+                },
+              )),
+              if (_restTimerEnabled) ...[
+                _trainingReferenceCard(ListTile(
+                  key: const Key('restTimerDurationButton'),
+                  leading: const Icon(Icons.hourglass_bottom_rounded),
+                  title: const Text('休憩時間'),
+                  trailing: Text(
+                    _durationLabel(_restTimerSeconds),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  if (_restTimerEnabled) ...[
-                    const Divider(height: 1, thickness: 0.5),
-                    ListTile(
-                      key: const Key('restTimerDurationButton'),
-                      leading: const Icon(Icons.hourglass_bottom_rounded),
-                      title: const Text('休憩時間'),
-                      trailing: Text(
-                        _durationLabel(_restTimerSeconds),
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      onTap: _selectRestDuration,
-                    ),
-                  ],
-                ],
-                const Divider(height: 1, thickness: 0.5),
-                SwitchListTile(
-                  key: const Key('trainingDurationSwitch'),
-                  secondary: const Icon(Icons.timer_outlined),
-                  title: const Text('トレーニング時間'),
-                  subtitle: Text(
-                    _workoutTimerEnabled ? '記録中に計測し、完了後に履歴へ保存' : '計測・保存しない',
-                  ),
-                  value: _workoutTimerEnabled,
-                  onChanged: (enabled) {
-                    setState(() => _workoutTimerEnabled = enabled);
-                    widget.onWorkoutTimerEnabledChanged(enabled);
-                    widget.onWorkoutDurationEnabledChanged(enabled);
-                  },
-                ),
-                const Divider(height: 1, thickness: 0.5),
-                ListTile(
-                  key: const Key('savedMenuManagementButton'),
-                  leading: const Icon(Icons.bookmarks_outlined),
-                  title: const Text('マイメニュー管理'),
-                  subtitle: Text(
-                    _workoutTemplates.isEmpty
-                        ? '保存なし'
-                        : '${_workoutTemplates.length}件を保存中',
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => SavedMenuManagementPage(
-                        initialTemplates: _workoutTemplates,
-                        onChanged: _updateWorkoutTemplates,
-                      ),
-                    ),
-                  ),
-                ),
-                const Divider(height: 1, thickness: 0.5),
-                ListTile(
-                  key: const Key('customExerciseManagementButton'),
-                  leading: const Icon(Icons.tune_rounded),
-                  title: const Text('カスタム種目管理'),
-                  subtitle: Text(
-                    CustomExercisePreference.exercises.isEmpty
-                        ? '登録なし'
-                        : '${CustomExercisePreference.exercises.length}種目を登録中',
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: _openCustomExercises,
-                ),
+                  onTap: _selectRestDuration,
+                )),
               ],
+            ],
+            _trainingReferenceCard(SwitchListTile(
+              key: const Key('trainingDurationSwitch'),
+              activeThumbColor: Colors.white,
+              activeTrackColor: const Color(0xFF101820),
+              secondary: const Icon(Icons.timer_outlined),
+              title: Text(
+                'トレーニング時間',
+                style: SetkeepReferenceType.heavy(15),
+              ),
+              subtitle: Text(
+                _workoutTimerEnabled ? '記録中に計測し、完了後に履歴へ保存' : '計測・保存しない',
+                style: SetkeepReferenceType.regular(11.5),
+              ),
+              value: _workoutTimerEnabled,
+              onChanged: (enabled) {
+                setState(() => _workoutTimerEnabled = enabled);
+                widget.onWorkoutTimerEnabledChanged(enabled);
+                widget.onWorkoutDurationEnabledChanged(enabled);
+              },
+            )),
+            _trainingReferenceCard(ListTile(
+              key: const Key('savedMenuManagementButton'),
+              leading: const Icon(Icons.bookmarks_outlined),
+              title: Text(
+                'マイメニュー管理',
+                style: SetkeepReferenceType.heavy(15),
+              ),
+              subtitle: Text('保存したトレーニングメニューを編集', style: SetkeepReferenceType.regular(11.5)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => SavedMenuManagementPage(
+                    initialTemplates: _workoutTemplates,
+                    onChanged: _updateWorkoutTemplates,
+                  ),
+                ),
+              ),
+            )),
+            _trainingReferenceCard(ListTile(
+              key: const Key('customExerciseManagementButton'),
+              leading: const Icon(Icons.tune_rounded),
+              title: Text(
+                'カスタム種目管理',
+                style: SetkeepReferenceType.heavy(15),
+              ),
+              subtitle: Text('自分で追加したトレーニング種目を管理', style: SetkeepReferenceType.regular(11.5)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: _openCustomExercises,
+            )),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(8, 12, 8, 0),
+              child: Text(
+                '休憩タイマーは、セット完了を付けたときに開始します。',
+                style: TextStyle(fontSize: 12, color: Color(0xFF777F78)),
+              ),
             ),
-          ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(8, 12, 8, 0),
-            child: Text(
-              '休憩タイマーは、セット完了を付けたときに開始します。',
-              style: TextStyle(fontSize: 12, color: Color(0xFF777F78)),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+}
+
+Future<bool?> _confirmProfileAccountDeletion(
+  BuildContext context,
+  String? email,
+) {
+  return showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('アカウントを削除しますか？'),
+      content: Text(
+        '${email ?? ''}\n\n'
+        'アカウントと本人のクラウド上のトレーニング記録、フレンド共有を削除します。'
+        'TRAINER連携は解除します。他の利用者や組織の記録は残ります。'
+        'この操作は取り消せません。\n\n'
+        'この端末のトレーニング記録は残ります。',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('キャンセル'),
+        ),
+        TextButton(
+          key: const Key('accountDeleteConfirmButton'),
+          onPressed: () => Navigator.pop(context, true),
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
+          child: const Text('削除する'),
+        ),
+      ],
+    ),
+  );
+}
+
+class ProfileAccountActions extends StatefulWidget {
+  const ProfileAccountActions({super.key, this.auth});
+  final AccountAuthService? auth;
+
+  @override
+  State<ProfileAccountActions> createState() => _ProfileAccountActionsState();
+}
+
+class _ProfileAccountActionsState extends State<ProfileAccountActions> {
+  late final AccountAuthService? _auth =
+      widget.auth ?? SupabaseAccountAuthService.configured();
+  StreamSubscription<void>? _subscription;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = _auth?.changes.listen((_) {
+      if (mounted) setState(() {});
+    }, onError: (Object _) {});
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _run({required bool delete}) async {
+    final auth = _auth;
+    if (_busy || auth == null || !auth.isSignedIn) return;
+    final email = auth.email;
+    final owner = PersonalGymExercises.owner;
+    setState(() => _busy = true);
+    try {
+      final confirmed = delete
+          ? await _confirmProfileAccountDeletion(context, email)
+          : await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('ログアウトしますか？'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('キャンセル'),
+                  ),
+                  TextButton(
+                    key: const Key('profileSignOutConfirmButton'),
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    child: const Text('ログアウトする'),
+                  ),
+                ],
+              ),
+            );
+      if (confirmed != true || !mounted) return;
+      if (!auth.isSignedIn ||
+          auth.email != email ||
+          PersonalGymExercises.owner != owner) {
+        throw const AuthException('ログイン状態が変わりました。もう一度お試しください。');
+      }
+      final messenger = ScaffoldMessenger.of(context);
+      if (delete) {
+        await auth.deleteAccount();
+      } else {
+        await auth.signOut();
+      }
+      if (messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              delete ? 'アカウントを削除しました。この端末の記録は残っています。' : 'ログアウトしました。',
+            ),
+          ),
+        );
+      }
+    } on AuthException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('操作を確認できませんでした。通信状態を確認してもう一度お試しください。')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_auth?.isSignedIn != true) return const SizedBox.shrink();
+    return Column(
+      children: [
+        _settingsTile(
+          key: const Key('accountSignOutButton'),
+          icon: Icons.logout_rounded,
+          title: 'ログアウト',
+          onTap: _busy ? null : () => _run(delete: false),
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          key: const Key('accountDeleteButton'),
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFFB9222C),
+            minimumSize: const Size(48, 48),
+          ),
+          onPressed: _busy ? null : () => _run(delete: true),
+          child: Text(
+            'アカウントを削除',
+            style: SetkeepReferenceType.strong(13).copyWith(
+              color: _busy ? Theme.of(context).disabledColor : const Color(0xFFB9222C),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -13344,33 +14567,7 @@ class _CloudAccountPageState extends State<CloudAccountPage> {
   Future<void> _deleteAccount() => _run(() async {
     final email = _auth!.email;
     _confirmingDeletion = true;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('アカウントを削除しますか？'),
-        content: Text(
-          '${email ?? ''}\n\n'
-          'アカウントと本人のクラウド上のトレーニング記録、フレンド共有を削除します。'
-          'TRAINER連携は解除します。他の利用者や組織の記録は残ります。'
-          'この操作は取り消せません。\n\n'
-          'この端末のトレーニング記録は残ります。',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('キャンセル'),
-          ),
-          TextButton(
-            key: const Key('accountDeleteConfirmButton'),
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: const Text('削除する'),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await _confirmProfileAccountDeletion(context, email);
     _confirmingDeletion = false;
     if (confirmed != true || !mounted) return;
     setState(() {});
@@ -13663,12 +14860,14 @@ class ContactPage extends StatefulWidget {
 }
 
 class _ContactPageState extends State<ContactPage> {
-  final _caseId = createContactCaseId();
+  late final _mailCaseId = createContactCaseId();
+  String? _feedback;
+  bool _loadingImage = false;
   final _formKey = GlobalKey<FormState>();
   final _subjectController = TextEditingController();
   final _messageController = TextEditingController();
-  String _category = '不具合報告';
-  image_picker.XFile? _attachment;
+  String _category = 'bug';
+  Uint8List? _attachment;
   bool _sending = false;
 
   @override
@@ -13679,50 +14878,100 @@ class _ContactPageState extends State<ContactPage> {
   }
 
   Future<void> _pickImage() async {
-    final image = await image_picker.ImagePicker().pickImage(
-      source: image_picker.ImageSource.gallery,
-      maxWidth: 2160,
-      imageQuality: 90,
-    );
-    if (image != null && mounted) setState(() => _attachment = image);
-  }
-
-  Future<void> _send({bool useShareSheet = false}) async {
-    if (!_formKey.currentState!.validate() || _sending) return;
-    setState(() => _sending = true);
+    setState(() {
+      _loadingImage = true;
+      _feedback = null;
+    });
     try {
-      final device = await DeviceInfoService.summary();
-      final text =
-          '''案件ID：$_caseId
-お問い合わせ種別：$_category
-
-${_messageController.text.trim()}
-
----
-アプリ：$appDisplayName $appVersion
-端末：$device''';
-      final subject =
-          '[$_caseId][$_category] ${_subjectController.text.trim()}';
-      if (useShareSheet || _attachment != null) {
-        await SharePlus.instance.share(
-          ShareParams(
-            subject: subject,
-            title: '$appDisplayNameへのお問い合わせ',
-            text: text,
-            files: _attachment == null ? null : [XFile(_attachment!.path)],
-          ),
+      final image = await image_picker.ImagePicker().pickImage(
+        source: image_picker.ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (image == null || !mounted) return;
+      if (await image.length() > 6 * 1024 * 1024) throw const FormatException();
+      final codec = await ui.instantiateImageCodec(
+        await image.readAsBytes(),
+        targetWidth: 1024,
+        allowUpscaling: false,
+      );
+      final frame = await codec.getNextFrame();
+      try {
+        // Re-encode pixels only, excluding location and other file metadata.
+        final pixels = await frame.image.toByteData(
+          format: ui.ImageByteFormat.png,
         );
-      } else {
-        final opened = await url_launcher.launchUrl(
-          contactMailUri(subject: subject, body: text),
-          mode: url_launcher.LaunchMode.externalApplication,
-        );
-        if (!opened) throw StateError('contact_mail_composer_unavailable');
+        if (pixels == null || pixels.lengthInBytes > 2 * 1024 * 1024)
+          throw const FormatException();
+        if (mounted)
+          setState(
+            () => _attachment = pixels.buffer.asUint8List(
+              pixels.offsetInBytes,
+              pixels.lengthInBytes,
+            ),
+          );
+      } finally {
+        frame.image.dispose();
+        codec.dispose();
       }
     } catch (_) {
+      if (mounted) setState(() => _feedback = '添付できませんでした。別の小さい画像を選んでください。');
+    } finally {
+      if (mounted) setState(() => _loadingImage = false);
+    }
+  }
+
+  Future<void> _copyMailRecipient() async {
+    await Clipboard.setData(const ClipboardData(text: contactSupportEmail));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('宛先をコピーしました')),
+    );
+  }
+
+  Future<void> _openExistingMailFlow() async {
+    final category = switch (_category) {
+      'bug' => '不具合報告',
+      'feature' => '機能要望',
+      'gym' => 'ジム・設備',
+      _ => 'その他',
+    };
+    final subject = '[$_mailCaseId][$category] ${_subjectController.text.trim()}';
+    final message = '案件ID：$_mailCaseId\nお問い合わせ種別：$category\n\n'
+        '${_messageController.text.trim()}';
+    final attachment = _attachment;
+    if (attachment != null) {
+      await SharePlus.instance.share(
+        ShareParams(
+          subject: subject,
+          text: message,
+          files: [XFile.fromData(attachment, mimeType: 'image/png')],
+          fileNameOverrides: const ['setkeep-inquiry.png'],
+        ),
+      );
+    } else if (!await url_launcher.launchUrl(
+      contactMailUri(subject: subject, body: message),
+      mode: url_launcher.LaunchMode.externalApplication,
+    )) {
+      throw StateError('Mail composer unavailable');
+    }
+  }
+
+  Future<void> _send() async {
+    if (_sending || _loadingImage || !_formKey.currentState!.validate()) {
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _sending = true;
+      _feedback = null;
+    });
+    try {
+      await _openExistingMailFlow();
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('送信画面を開けませんでした')));
+        setState(() => _feedback = 'メールの送信画面を開けませんでした。');
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -13731,91 +14980,137 @@ ${_messageController.text.trim()}
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('お問い合わせ')),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-          children: [
-            DropdownButtonFormField<String>(
-              key: const Key('contactCategoryField'),
-              initialValue: _category,
-              decoration: const InputDecoration(labelText: '問い合わせ種別'),
-              items: const [
-                DropdownMenuItem(value: '不具合報告', child: Text('不具合報告')),
-                DropdownMenuItem(value: '機能要望', child: Text('機能要望')),
-                DropdownMenuItem(value: 'その他問い合わせ', child: Text('その他問い合わせ')),
-              ],
-              onChanged: (value) => setState(() => _category = value!),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              key: const Key('contactSubjectField'),
-              controller: _subjectController,
-              maxLength: 80,
-              decoration: const InputDecoration(labelText: '件名'),
-              validator: (value) =>
-                  (value?.trim().isEmpty ?? true) ? '件名を入力してください' : null,
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              key: const Key('contactMessageField'),
-              controller: _messageController,
-              minLines: 6,
-              maxLines: 12,
-              maxLength: 2000,
-              decoration: const InputDecoration(
-                labelText: '問い合わせ内容',
-                alignLabelWithHint: true,
-              ),
-              validator: (value) =>
-                  (value?.trim().isEmpty ?? true) ? '問い合わせ内容を入力してください' : null,
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              key: const Key('contactImageButton'),
-              onPressed: _pickImage,
-              icon: const Icon(Icons.attach_file_rounded),
-              label: Text(_attachment == null ? '画像を添付（任意）' : '添付画像を変更'),
-            ),
-            if (_attachment != null)
-              TextButton.icon(
-                onPressed: () => setState(() => _attachment = null),
-                icon: const Icon(Icons.close_rounded),
-                label: const Text('添付を外す'),
-              ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              key: const Key('sendContactButton'),
-              onPressed: _sending ? null : _send,
-              icon: const Icon(Icons.send_rounded),
-              label: Text(
-                _sending
-                    ? '準備中…'
-                    : _attachment == null
-                    ? 'メールを作成'
-                    : '画像付きメールを作成',
-              ),
-            ),
-            if (_attachment == null)
-              TextButton(
-                key: const Key('shareContactButton'),
-                onPressed: _sending ? null : () => _send(useShareSheet: true),
-                child: const Text('共有画面から作成（宛先は手入力）'),
-              ),
-            SelectableText('案件ID：$_caseId', key: const Key('contactCaseId')),
-            const SizedBox(height: 10),
-            const Text(
-              '受付：$contactSupportEmail\n'
-              '画像なしのメール作成では宛先を設定します。画像付きや共有画面から作成する場合は、メールを選んで宛先を設定してください。\n'
-              'メールや共有画面を開いただけでは送信は完了しません。メールアプリで内容を確認して送信してください。\n'
-              '案件IDは問い合わせの対応を確認するために使います。\n'
-              'パスワードやログイン用トークンは送らないでください。',
-              style: TextStyle(fontSize: 12, color: Color(0xFF6C746D)),
-            ),
-          ],
+    return SetkeepReferenceTypeScope(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5F1),
+        appBar: AppBar(
+          centerTitle: true,
+          title: Text('お問い合わせ', style: _settingsHeading),
         ),
+        body: Form(
+                key: _formKey,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _settingsCard(
+                        Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              DropdownButtonFormField<String>(
+                                key: const Key('contactCategoryField'),
+                                initialValue: _category,
+                                decoration: const InputDecoration(
+                                  labelText: '問い合わせ種別',
+                                ),
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: 'bug',
+                                    child: Text('不具合報告'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'feature',
+                                    child: Text('機能要望'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'other',
+                                    child: Text('その他問い合わせ'),
+                                  ),
+                                ],
+                                onChanged: _sending
+                                    ? null
+                                    : (value) =>
+                                          setState(() => _category = value!),
+                              ),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                key: const Key('contactSubjectField'),
+                                controller: _subjectController,
+                                enabled: !_sending,
+                                maxLength: 80,
+                                decoration: const InputDecoration(
+                                  labelText: '件名',
+                                ),
+                                validator: (value) =>
+                                    (value?.trim().isEmpty ?? true)
+                                    ? '件名を入力してください'
+                                    : null,
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                key: const Key('contactMessageField'),
+                                controller: _messageController,
+                                enabled: !_sending,
+                                minLines: 6,
+                                maxLines: 12,
+                                maxLength: 2000,
+                                decoration: const InputDecoration(
+                                  labelText: '問い合わせ内容',
+                                  alignLabelWithHint: true,
+                                ),
+                                validator: (value) =>
+                                    (value?.trim().isEmpty ?? true)
+                                    ? '問い合わせ内容を入力してください'
+                                    : null,
+                              ),
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                key: const Key('contactImageButton'),
+                                onPressed: _loadingImage || _sending
+                                    ? null
+                                    : _pickImage,
+                                icon: const Icon(Icons.attach_file_rounded),
+                                label: Text(
+                                  _attachment == null ? '画像を添付（任意）' : '添付画像を変更',
+                                ),
+                              ),
+                              if (_attachment != null)
+                                TextButton.icon(
+                                  onPressed: _sending || _loadingImage
+                                      ? null
+                                      : () =>
+                                            setState(() => _attachment = null),
+                                  icon: const Icon(Icons.close_rounded),
+                                  label: const Text('添付を外す'),
+                                ),
+                              const SizedBox(height: 16),
+                              FilledButton.icon(
+                                key: const Key('sendContactButton'),
+                                style: _settingsInkButton,
+                                onPressed: _sending || _loadingImage
+                                    ? null
+                                    : _send,
+                                icon: const Icon(Icons.send_rounded),
+                                label: Text(_sending ? '送信中…' : '送信'),
+                              ),
+                              if (_attachment != null) ...[
+                                const SizedBox(height: 6),
+                                const Text('共有先でメールアプリを選び、宛先を貼り付けてください。'),
+                                TextButton.icon(
+                                  key: const Key('copyContactSupportEmailButton'),
+                                  onPressed: _copyMailRecipient,
+                                  icon: const Icon(Icons.content_copy_rounded, size: 16),
+                                  label: const Text('宛先をコピー'),
+                                ),
+                              ],
+                              if (_feedback case final feedback?) ...[
+                                const SizedBox(height: 8),
+                                Semantics(
+                                  liveRegion: true,
+                                  child: Text(feedback),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
       ),
     );
   }
@@ -13824,69 +15119,195 @@ ${_messageController.text.trim()}
 class AppAboutPage extends StatelessWidget {
   const AppAboutPage({super.key});
 
+  Widget _aboutLegalTile({required IconData icon, required String title, required VoidCallback onTap}) => Card(
+    color: Colors.white,
+    margin: const EdgeInsets.only(bottom: 8),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: const BorderSide(color: Color(0xFFD3D7CF), width: .8),
+    ),
+    child: ListTile(
+      leading: Icon(icon),
+      title: Text(title, style: SetkeepReferenceType.heavy(15)),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      minTileHeight: 44,
+      onTap: onTap,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('アプリについて')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(22),
+    return SetkeepReferenceTypeScope(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5F1),
+        appBar: AppBar(
+          centerTitle: true,
+          title: Text('アプリについて', style: SetkeepReferenceType.subpageTitle),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(17, 12, 17, 32),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  children: [
+                    Image.asset(
+                      'assets/brand/setkeep_splash_lockup_source.png',
+                      width: 260,
+                      height: 120,
+                      fit: BoxFit.contain,
+                      semanticLabel: appDisplayName,
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'バージョン $appVersion',
+                      style: TextStyle(fontSize: 13, color: Color(0xFF6C746D)),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      '今日の1セットを、次の成長につなげる\nトレーニング記録アプリです。',
+                      textAlign: TextAlign.center,
+                      style: SetkeepReferenceType.regular(14, color: const Color(0xFF101418)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
               child: Column(
                 children: [
-                  const CircleAvatar(
-                    radius: 34,
-                    backgroundColor: AppColors.primaryGreen,
-                    child: Icon(Icons.fitness_center_rounded, size: 34),
+                  ListTile(
+                    leading: const _SettingsBadge(icon: Icons.phone_iphone_rounded),
+                    title: Text('端末内への保存', style: SetkeepReferenceType.heavy(15)),
+                    subtitle: Text('記録と設定は、この端末内に保存されます', style: SetkeepReferenceType.regular(11.5)),
                   ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    appDisplayName,
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                  const Divider(height: 1, indent: 15, endIndent: 15, color: Color(0xFFE4E7E1)),
+                  ListTile(
+                    leading: const _SettingsBadge(icon: Icons.cloud_outlined),
+                    title: Text('クラウド同期', style: SetkeepReferenceType.heavy(15)),
+                    subtitle: Text('データをクラウドに保存し、端末の変更時にも復元できます。', style: SetkeepReferenceType.regular(11.5)),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'バージョン $appVersion',
-                    style: TextStyle(color: Color(0xFF6C746D)),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    '今日の1セットを、次の成長につなげるトレーニング記録アプリです。',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                  const Divider(height: 1, indent: 15, endIndent: 15, color: Color(0xFFE4E7E1)),
+                  ListTile(
+                    leading: const _SettingsBadge(icon: Icons.backup_outlined),
+                    title: Text('バックアップ', style: SetkeepReferenceType.heavy(15)),
+                    subtitle: Text('トレーニング記録をファイルで書き出し・復元できます', style: SetkeepReferenceType.regular(11.5)),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          const Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: Icon(Icons.phone_iphone_rounded),
-                  title: Text('端末内への保存'),
-                  subtitle: Text('記録と設定は、この端末内に保存されます'),
-                ),
-                Divider(height: 1),
-                ListTile(
-                  leading: Icon(Icons.cloud_outlined),
-                  title: Text('クラウド同期'),
-                  subtitle: Text('Supabaseを設定した場合だけ利用できます'),
-                ),
-                Divider(height: 1),
-                ListTile(
-                  leading: Icon(Icons.backup_outlined),
-                  title: Text('バックアップ'),
-                  subtitle: Text('マイページからJSON形式で書き出し・復元できます'),
-                ),
-              ],
+            const Padding(
+              padding: EdgeInsets.fromLTRB(4, 16, 4, 8),
+              child: Text('その他', style: TextStyle(fontSize: 12, color: Color(0xFF6C746D), fontWeight: FontWeight.w800)),
             ),
-          ),
-        ],
+            _aboutLegalTile(
+              icon: Icons.description_outlined,
+              title: '利用規約',
+              onTap: () =>
+                  _openSettingsDocument(context, '利用規約', LegalDocuments.terms),
+            ),
+            _aboutLegalTile(
+              icon: Icons.verified_user_outlined,
+              title: 'プライバシーポリシー',
+              onTap: () => _openSettingsDocument(
+                context,
+                'プライバシーポリシー',
+                LegalDocuments.privacy,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+final _settingsHeading = SetkeepReferenceType.subpageTitle;
+final _settingsLimeButton = FilledButton.styleFrom(
+  backgroundColor: const Color(0xFFC7F36B),
+  foregroundColor: const Color(0xFF101820),
+  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+);
+final _settingsInkButton = FilledButton.styleFrom(
+  backgroundColor: const Color(0xFF101820),
+  foregroundColor: Colors.white,
+  minimumSize: const Size.fromHeight(46),
+);
+Widget _settingsCard(Widget child) => Card(
+  color: Colors.white,
+  surfaceTintColor: Colors.transparent,
+  elevation: 0,
+  margin: const EdgeInsets.only(bottom: 7),
+  clipBehavior: Clip.antiAlias,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+  child: child,
+);
+Widget _settingsTile({
+  Key? key,
+  required IconData icon,
+  required String title,
+  String? subtitle,
+  Widget? subtitleContent,
+  required VoidCallback? onTap,
+  Widget? trailing,
+  bool destructive = false,
+}) => _settingsCard(
+  ListTile(
+    key: key,
+    minTileHeight: 54,
+    minVerticalPadding: 4,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 3),
+    leading: Icon(icon, color: const Color(0xFF303633)),
+    title: Text(
+      title,
+      style: SetkeepReferenceType.heavy(15)
+          .copyWith(color: destructive ? const Color(0xFFB9222C) : null),
+    ),
+    subtitle: subtitleContent ?? (subtitle == null
+        ? null
+        : Text(
+            subtitle,
+            style: SetkeepReferenceType.regular(12),
+          )),
+    trailing: trailing ?? const Icon(Icons.chevron_right_rounded),
+    onTap: onTap,
+  ),
+);
+
+class _SettingsBadge extends StatelessWidget {
+  const _SettingsBadge({required this.icon});
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(
+      color: const Color(0xFFEDF8D4),
+      borderRadius: BorderRadius.circular(11),
+    ),
+    alignment: Alignment.center,
+    child: Icon(icon, size: 23, color: const Color(0xFF303633)),
+  );
+}
+
+void _openSettingsDocument(BuildContext context, String title, String content) {
+  Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => Scaffold(
+        appBar: AppBar(
+          centerTitle: true,
+          title: Text(title, style: _settingsHeading),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            content,
+            style: const TextStyle(fontSize: 16, height: 1.7),
+          ),
+        ),
+      ),
+    ),
+  );
 }

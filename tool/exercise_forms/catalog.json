@@ -2467,15 +2467,15 @@
       ],
       "cameraScale": 1.1477969847572969,
       "targetMuscles": [
-        "anteriorDeltoid",
-        "triceps"
+        "lateralDeltoid",
+        "trapezius"
       ],
-      "primaryMuscle": "anteriorDeltoid",
+      "primaryMuscle": "lateralDeltoid",
       "primaryMuscles": [
-        "anteriorDeltoid"
+        "lateralDeltoid"
       ],
       "secondaryMuscles": [
-        "triceps"
+        "trapezius"
       ],
       "movementVariant": "lateral_raise",
       "animationSpeed": 1.0,

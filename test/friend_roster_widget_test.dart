@@ -31,7 +31,7 @@ class RosterFriends extends FakeFriends {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> latestUpdates() async {
+  Future<List<Map<String, dynamic>>> feed({String? owner}) async {
     final snapshot = [...records];
     await gate?.future;
     if (this.fail) throw StateError('workout read failed');
@@ -56,15 +56,18 @@ class PagedFriends extends RosterFriends {
   @override
   bool get commentsEnabled => false;
   @override
-  Future<List<Map<String, dynamic>>> feed({String? owner}) async => [
-    for (var i = 0; i < 1000; i++)
-      {
-        ...record('a', '2026-11-02T00:00:00Z'),
-        'id': 'page-$i',
-        'performed_at': '2026-10-30T00:00:00Z',
-        'friend_profiles': {'display_name': 'Paged friend'},
-      },
-  ];
+  Future<List<Map<String, dynamic>>> feed({String? owner}) async =>
+      owner == null
+      ? await super.feed()
+      : [
+          for (var i = 0; i < 1000; i++)
+            {
+              ...record('a', '2026-11-02T00:00:00Z'),
+              'id': 'page-$i',
+              'performed_at': '2026-10-30T00:00:00Z',
+              'friend_profiles': {'display_name': 'Paged friend'},
+            },
+        ];
   @override
   Future<List<Map<String, dynamic>>> history({required String owner}) async => [
     ...await feed(owner: owner),
@@ -121,7 +124,45 @@ void main() {
     },
   );
   testWidgets(
-    'updates reorder old exercise dates; deletion and revoked sharing keep blank friends',
+    'screenshot card days 14,7,5 and empty last; later old edit cannot win',
+    (t) async {
+      final repo = RosterFriends()
+        ..ids = ['a', 'b', 'c', 'empty']
+        ..records = [
+          {
+            ...record('a', '2026-11-15T00:00:00Z'),
+            'performed_at': '2026-11-07T00:00:00Z',
+          },
+          {
+            ...record('b', '2026-11-15T00:00:00Z'),
+            'performed_at': '2026-11-05T00:00:00Z',
+            'updated_at': null,
+          },
+          {
+            ...record('c', '2026-11-14T00:00:00Z'),
+            'id': 'c14',
+            'client_id': '2026-11-14T00:10:00',
+            'performed_at': '2026-11-14T00:10:00Z',
+            'updated_at': null,
+          },
+          {
+            ...record('c', '2026-11-16T00:00:00Z'),
+            'id': 'c5',
+            'performed_at': '2026-11-05T00:00:00Z',
+          },
+        ];
+      await show(t, repo);
+      for (final pair in [('c', 'a'), ('a', 'b'), ('b', 'empty')]) {
+        expect(
+          t.getTopLeft(card(pair.$1)).dy,
+          lessThan(t.getTopLeft(card(pair.$2)).dy),
+        );
+      }
+      expect(find.text('共有された記録はまだありません'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'training dates override later edits; deletion and revoked sharing keep blank friends',
     (t) async {
       final repo = RosterFriends()
         ..records = [
@@ -129,7 +170,7 @@ void main() {
           record('a', '2026-11-02T00:00:00Z'),
         ];
       await show(t, repo);
-      expect(t.getTopLeft(card('a')).dy, lessThan(t.getTopLeft(card('b')).dy));
+      expect(t.getTopLeft(card('b')).dy, lessThan(t.getTopLeft(card('a')).dy));
       expect(t.getTopLeft(card('b')).dy, lessThan(t.getTopLeft(card('c')).dy));
       repo.records = [];
       await FriendsRefresh.refresh();

@@ -21,6 +21,13 @@ class FileFormBundle extends CachingAssetBundle {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('dumbbell lateral raise targets the lateral deltoid', () {
+    final form = ExerciseFormCatalog.byId['lateral_raise']!;
+    expect(form.primaryMuscles, ['lateralDeltoid']);
+    expect(form.secondaryMuscles, ['trapezius']);
+    expect(form.primaryMuscleLabels, ['三角筋中部']);
+  });
+
   test('catalog distinguishes reviewed scenes from explicit previews', () {
     final generated = File('lib/exercise_form_catalog.g.dart')
         .readAsStringSync();
@@ -77,13 +84,21 @@ void main() {
       {'previewEnabled': false},
       {'status': 'planned'},
       {'assetPath': null},
-      {'review': {'staticPose': false}},
+      {
+        'review': {'staticPose': false},
+      },
     ]) {
-      expect(ExerciseFormDefinition({...source, ...override}).available, isFalse);
+      expect(
+        ExerciseFormDefinition({...source, ...override}).available,
+        isFalse,
+      );
     }
     expect(ExerciseFormCatalog.byId['chin_up']!.available, isFalse);
     expect(ExerciseFormCatalog.byId['lat_pulldown']!.available, isFalse);
-    expect(ExerciseFormCatalog.entries.where((form) => form.isPreview), isEmpty);
+    expect(
+      ExerciseFormCatalog.entries.where((form) => form.isPreview),
+      isEmpty,
+    );
   });
 
   test(
@@ -116,7 +131,10 @@ void main() {
       final restored = RecordedSet.fromJson(source);
       expect(restored.toJson()['exerciseName'], '懸垂');
       expect(exerciseDisplayName(restored.exerciseName), '懸垂');
-      expect(exerciseDisplayName(restored.exerciseName, exerciseId: 'chin_up'), 'チンニング');
+      expect(
+        exerciseDisplayName(restored.exerciseName, exerciseId: 'chin_up'),
+        'チンニング',
+      );
       expect(restored.reps, 8);
       expect(restored.hasRequiredValues, isTrue);
     },

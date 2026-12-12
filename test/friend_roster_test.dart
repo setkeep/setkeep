@@ -33,6 +33,60 @@ void main() {
     updateTimesAvailable: updates,
     workoutsFailed: failed,
   );
+  test(
+    'screenshot dates descend despite mixed update times and older edits',
+    () {
+      final rows = [
+        {
+          'user_id': 'a',
+          'id': 'a7',
+          'performed_at': '2026-11-07T00:00:00Z',
+          'updated_at': '2026-11-15T00:00:00Z',
+        },
+        {'user_id': 'b', 'id': 'b5', 'performed_at': '2026-11-05T00:00:00Z'},
+        {'user_id': 'c', 'id': 'c14', 'performed_at': '2026-11-14T00:00:00Z'},
+        {
+          'user_id': 'c',
+          'id': 'c5',
+          'performed_at': '2026-11-05T00:00:00Z',
+          'updated_at': '2026-11-16T00:00:00Z',
+        },
+      ];
+      for (final updates in [true, false]) {
+        final result = friendRosterEntries(
+          viewer: 'me',
+          connections: [
+            connection('a'),
+            connection('b'),
+            connection('c'),
+            connection('empty'),
+          ],
+          workouts: rows,
+          updateTimesAvailable: updates,
+        );
+        expect(result.map((e) => e.userId), ['c', 'a', 'b', 'empty']);
+        expect(result.first.workout!['id'], 'c14');
+        expect(result.last.workout, isNull);
+      }
+    },
+  );
+  test('card order uses displayed client civil day rather than UTC date', () {
+    final result = roster([
+      {
+        'user_id': 'a',
+        'id': 'a',
+        'client_id': '2026-11-14T00:30:00+09:00',
+        'performed_at': '2026-11-13T15:30:00Z',
+      },
+      {
+        'user_id': 'b',
+        'id': 'b',
+        'client_id': '2026-11-13T23:30:00-08:00',
+        'performed_at': '2026-11-14T07:30:00Z',
+      },
+    ]);
+    expect(result.map((e) => e.userId), ['a', 'b', 'c']);
+  });
   test('all accepted friends survive zero visible records, stable across responses', () {
     expect(roster([]).map((e) => e.userId), ['a', 'b', 'c']);
     expect(
@@ -41,14 +95,14 @@ void main() {
     );
   });
   test(
-    'orders by content update rather than exercise date; blanks come last',
+    'orders by training day rather than content update; blanks come last',
     () {
       final entries = roster([
         workout('a', 'a', updated: '2026-11-02T10:00:00Z'),
         workout('b', 'b', updated: '2026-11-01T10:00:00Z'),
         workout('pending', 'hidden', updated: '2026-12-01T10:00:00Z'),
       ]);
-      expect(entries.map((e) => e.userId), ['a', 'b', 'c']);
+      expect(entries.map((e) => e.userId), ['b', 'a', 'c']);
       expect(entries.last.workout, isNull);
     },
   );
@@ -58,10 +112,10 @@ void main() {
       workout('b', 'b', updated: same),
       workout('a', 'a', updated: same),
     ];
-    expect(roster(rows).map((e) => e.userId), ['a', 'b', 'c']);
+    expect(roster(rows).map((e) => e.userId), ['b', 'a', 'c']);
     expect(roster(rows.reversed.toList()).map((e) => e.userId), [
-      'a',
       'b',
+      'a',
       'c',
     ]);
     expect(

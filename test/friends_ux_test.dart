@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setkeep/friends/friend_avatar.dart';
 import 'package:setkeep/friends/friend_invite.dart';
@@ -354,6 +355,50 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
+
+  for (final (state, menu, title, action) in const [
+    ('accepted', '解除', 'フレンド解除', '解除する'),
+    ('outgoing', '申請を取り消す', 'フレンド申請の取り消し', '取り消す'),
+    ('incoming', '申請を拒否する', 'フレンド申請の拒否', '拒否する'),
+  ]) {
+    testWidgets('Japanese management wording for $state', (t) async {
+      final repo = state == 'outgoing'
+          ? OutgoingInviteFriends()
+          : (FakeFriends()..accepted = state == 'accepted');
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ja'),
+          supportedLocales: const [Locale('ja'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: FriendsSettingsPage(repository: repo, history: const []),
+        ),
+      );
+      await t.pumpAndSettle();
+      final more = find.byType(PopupMenuButton<String>);
+      await showOnPage(t, more);
+      await t.tap(more);
+      await t.pumpAndSettle();
+      expect(find.text('解除・申請取消'), findsNothing);
+      await t.tap(find.text(menu));
+      await t.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(action), findsOneWidget);
+      expect(repo.removed, isFalse);
+      await t.tap(find.text('キャンセル'));
+      await t.pumpAndSettle();
+      expect(repo.removed, isFalse);
+      if (state == 'accepted') {
+        await t.tap(more);
+        await t.pumpAndSettle();
+        await t.tap(find.text(menu));
+        await t.pumpAndSettle();
+        await t.tap(find.text(action));
+        await t.pumpAndSettle();
+        expect(repo.removed, isTrue);
+        expect(find.text('Alice'), findsNothing);
+      }
+    });
+  }
 
   testWidgets('outgoing request exposes cancellation without accept action', (
     t,
