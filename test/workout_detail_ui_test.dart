@@ -52,27 +52,20 @@ Widget headerFixture({List<String> names = const ['ベンチプレス', 'ショ�
 void main() {
   setUp(() => WorkoutUiPreference.workoutDurationEnabled = true);
   tearDown(() => WorkoutUiPreference.workoutDurationEnabled = true);
-  testWidgets(
-    'detail uses one calendar-style summary with four values without changing shared summary',
-    (t) async {
-      final record = detailFixture();
-      expect(record.summaryLabel, '1種目 ・ 3セット ・ 1,200 kg ・ 1分');
-      await t.pumpWidget(MaterialApp(home: detailPage(record)));
-      await t.pumpAndSettle();
-      expect(find.text(record.summaryLabel), findsNothing);
-      for (final text in ['1 種目', '3 セット', '1,200 kg', '1分']) {
-        final value = t.widget<Text>(find.text(text));
-        expect(value.maxLines, 1);
-        expect(value.softWrap, false);
-      }
-      final rects = [
-        for (final label in ['種目数', 'セット数', '総ボリューム', 'トレーニング時間'])
-          t.getRect(find.byKey(Key('detailSummaryValue$label'))),
-      ];
-      expect(rects.map((r) => r.top).toSet().length, 1);
-      expect(t.takeException(), isNull);
-    },
-  );
+  testWidgets('detail keeps the header and removes the summary card', (
+    t,
+  ) async {
+    final record = detailFixture();
+    expect(record.summaryLabel, '1種目 ・ 3セット ・ 1,200 kg ・ 1分');
+    await t.pumpWidget(MaterialApp(home: detailPage(record)));
+    await t.pumpAndSettle();
+    expect(find.text('トレーニング詳細'), findsOneWidget);
+    expect(find.text('2026年9月21日'), findsOneWidget);
+    expect(find.byKey(const Key('workoutDetailSummary')), findsNothing);
+    expect(find.byType(WorkoutDetailExerciseCard), findsOneWidget);
+    expect(find.text('この内容でもう一度'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
   testWidgets('one trainer set shows its session comment on SK detail', (
     t,
   ) async {
@@ -85,7 +78,7 @@ void main() {
     );
     await t.pumpWidget(MaterialApp(home: detailPage(record)));
     await t.pumpAndSettle();
-    expect(find.text('1 セット'), findsOneWidget);
+    expect(find.text('1 セット'), findsNothing);
     expect(find.text('25 kg'), findsOneWidget);
     expect(find.text('8'), findsOneWidget);
     expect(find.text('トレーナーからのコメント'), findsOneWidget);
@@ -104,50 +97,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('トレーナーからのコメント'), findsNothing);
     expect(find.byIcon(Icons.notes_rounded), findsNothing);
-  });
-  for (final duration in [0, 60]) {
-    testWidgets('duration conditional: $duration', (t) async {
-      if (duration > 0) WorkoutUiPreference.workoutDurationEnabled = false;
-      await t.pumpWidget(
-        MaterialApp(home: detailPage(detailFixture(duration: duration))),
-      );
-      await t.pumpAndSettle();
-      expect(find.byKey(const Key('detailSummaryValueトレーニング時間')), findsNothing);
-      expect(find.byKey(const Key('detailSummaryValue総ボリューム')), findsOneWidget);
-    });
-  }
-  testWidgets('large values and text scale fit one row at 280px', (t) async {
-    final record = detailFixture(weight: 12345678);
-    // Mount the real detail page before isolating its summary for large text.
-    await t.pumpWidget(MaterialApp(home: detailPage(record)));
-    await t.pumpAndSettle();
-    final summary = t.widget<Container>(
-      find.byKey(const Key('workoutDetailSummary')),
-    );
-    await t.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) {
-            return Scaffold(
-              body: Center(
-                child: SizedBox(
-                  width: 280,
-                  child: MediaQuery(
-                    data: MediaQuery.of(context)
-                        .copyWith(textScaler: const TextScaler.linear(2)),
-                    child: summary,
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-    await t.pumpAndSettle();
-    expect(find.text('${formatVolumeKg(record.volume)} kg'), findsOneWidget);
-    expect(find.byType(FittedBox), findsNWidgets(8));
-    expect(t.takeException(), isNull);
   });
   for (final width in [320.0, 400.0]) {
     testWidgets('exercise header titles stay on one line at $width px', (

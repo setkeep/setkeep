@@ -97,8 +97,13 @@ class _HistoryWorkoutCommentsEntryState
   @override
   Widget build(BuildContext context) => !widget.repository.commentsEnabled
       ? const SizedBox.shrink()
-      : OutlinedButton.icon(
+      : TextButton.icon(
           key: const Key('historyWorkoutComments'),
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFF111820),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            textStyle: SetkeepReferenceType.heavy(14),
+          ),
           onPressed: _opening ? null : _open,
           icon: _opening
               ? const SizedBox.square(
@@ -106,7 +111,7 @@ class _HistoryWorkoutCommentsEntryState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.chat_bubble_outline_rounded),
-          label: Text(_label(context, 'この記録のコメント', 'Comments on this workout')),
+          label: Text(_label(context, 'コメント', 'Comments')),
         );
 }
 

@@ -75,7 +75,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('homeBrandLogo')), findsOneWidget);
     expect(t.getSize(find.byKey(const Key('homeBrandLogo'))).height, 46);
-    expect(find.text('次の1セットが、\n成長の記録になる。'), findsOneWidget);
+    expect(find.byKey(const Key('startWorkoutButton')), findsOneWidget);
     Future<void> capture(String name) async {
       final boundary =
           boundaryKey.currentContext!.findRenderObject()!

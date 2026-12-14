@@ -2938,30 +2938,67 @@ class StartWorkoutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: const Color(0xFF101820),
-        borderRadius: BorderRadius.circular(28),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '次の1セットが、\n成長の記録になる。',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              height: 1.25,
+    final border = BorderRadius.circular(23);
+    return Semantics(
+      button: true,
+      child: Material(
+        color: AppColors.ink,
+        borderRadius: border,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment(0.10, -1),
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF111820),
+                Color(0xFF192422),
+                Color(0xFF30402B),
+                Color(0xFF59713A),
+                Color(0xFF8EB14E),
+                Color(0xFFC7EA79),
+              ],
+              stops: [0, 0.23, 0.46, 0.68, 0.85, 1],
             ),
           ),
-          const SizedBox(height: 22),
-          WorkoutPrimaryButton(
+          child: InkWell(
             key: const Key('startWorkoutButton'),
-            onPressed: onPressed,
-            label: buttonLabel,
+            onTap: onPressed,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 96),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          buttonLabel,
+                          maxLines: 1,
+                          softWrap: false,
+                          textAlign: TextAlign.center,
+                          style: SetkeepReferenceType.heavy(23)
+                              .copyWith(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.primaryGreen,
+                      foregroundColor: AppColors.ink,
+                      child: Icon(Icons.play_arrow_rounded, size: 30),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -6018,14 +6055,6 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
                 ],
               ),
             ],
-            const SizedBox(height: 10),
-            WorkoutDetailSummary(workout: workout),
-            if (configuredFriends()?.commentsEnabled == true &&
-                workout.trainerWorkoutId == null)
-              HistoryWorkoutCommentsEntry(
-                repository: configuredFriends()!,
-                clientId: workout.date.toIso8601String(),
-              ),
             if (workout.note.isNotEmpty) ...[
               const SizedBox(height: 16),
               Container(
@@ -6071,11 +6100,25 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
                 repository: _friends!,
                 clientId: workout.date.toIso8601String(),
               ),
-            const SizedBox(height: 8),
+            if (_friends?.commentsEnabled == true &&
+                workout.trainerWorkoutId == null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: HistoryWorkoutCommentsEntry(
+                  repository: _friends!,
+                  clientId: workout.date.toIso8601String(),
+                ),
+              ),
+            const SizedBox(height: 16),
             SizedBox(
               height: 54,
               child: FilledButton.icon(
                 key: const Key('repeatWorkoutButton'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.ink,
+                  foregroundColor: Colors.white,
+                  shape: const StadiumBorder(),
+                ),
                 onPressed: () async {
                   final canStart = await discardDraftBeforeNewWorkout(context);
                   if (!canStart || !context.mounted) return;
