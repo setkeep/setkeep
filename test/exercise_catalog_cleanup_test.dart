@@ -143,6 +143,70 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  test('standing plate-loaded shoulder press keeps its own history', () {
+    const id = 'plate_loaded_standing_shoulder_press';
+    final form = ExerciseFormCatalog.byId[id]!;
+    expect(form.exerciseName, 'プレートロードスタンディングショルダープレス');
+    expect(form.category, '肩');
+    expect(form.equipmentLabel, 'プレートロード');
+    expect(form.primaryMuscles, ['anteriorDeltoid']);
+    expect(form.secondaryMuscles, ['triceps']);
+    expect(form.recordType, 'weightReps');
+    expect(form.loadMode, 'external');
+    expect(form.selectable, isTrue);
+    expect(form.canonicalExerciseId, isNull);
+    expect(form.available, isFalse);
+    final template = exerciseTemplates.singleWhere((e) => e.exerciseId == id);
+    for (final query in [
+      'スタンディングショルダープレス',
+      'プレートロード式スタンディングショルダープレス',
+      'Plate Loaded Standing Shoulder Press',
+    ]) {
+      expect(template.matchesQuery(query), isTrue);
+    }
+    expect(template.recordType, ExerciseRecordType.weightReps);
+    final record = workout([
+      oldSet('military_press', 'ミリタリープレス', weight: 30),
+      oldSet('plate_loaded_shoulder_press', 'プレートロードショルダープレス', weight: 20),
+      RecordedSet(
+        exerciseId: id,
+        exerciseName: form.exerciseName,
+        bodyPart: '肩',
+        equipment: 'プレートロード',
+        weight: 25,
+        reps: 12,
+        completed: true,
+      ),
+    ]);
+    final restored = WorkoutRecord.fromJson(record.toJson());
+    expect(restored.exerciseGroups, hasLength(3));
+    final latest = latestSetsForExercise(
+      [restored], form.exerciseName, exerciseId: id,
+    );
+    expect(latest, hasLength(1));
+    expect(latest.single.weight, 25);
+    expect(latest.single.reps, 12);
+  });
+
+  testWidgets('standing shoulder press is searchable in the picker', (t) async {
+    await t.pumpWidget(picker());
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.byKey(const Key('exerciseSearchField')),
+      'スタンディングショルダープレスマシン',
+    );
+    await t.pumpAndSettle();
+    expect(
+      find.byKey(const Key('selectExerciseplate_loaded_standing_shoulder_press')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('selectExerciseplate_loaded_shoulder_press')),
+      findsNothing,
+    );
+    expect(t.takeException(), isNull);
+  });
+
   test('only explicit standard IDs resolve display names; saved names remain intact', () {
     expect(
       exerciseDisplayName('シーテッドロー', exerciseId: 'seated_row'),

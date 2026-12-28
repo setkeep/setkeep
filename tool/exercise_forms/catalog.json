@@ -11922,6 +11922,59 @@
       "references": [
         "https://www.lifefitness.com/ja-jp/catalog/strength-training/plate-loaded/plate-loaded-iso-lateral-horizontal-bench-press"
       ]
+    },
+    {
+      "exerciseId": "plate_loaded_standing_shoulder_press",
+      "exerciseName": "プレートロードスタンディングショルダープレス",
+      "englishName": "Plate Loaded Standing Shoulder Press",
+      "category": "肩",
+      "aliases": [
+        "スタンディングショルダープレス",
+        "スタンディングショルダープレスマシン",
+        "プレートロード式スタンディングショルダープレス",
+        "Standing Shoulder Press Machine",
+        "Plate-Loaded Standing Shoulder Press"
+      ],
+      "equipmentId": "plate_loaded_standing_shoulder_press",
+      "equipmentLabel": "プレートロード",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "anteriorDeltoid"
+      ],
+      "secondaryMuscles": [
+        "triceps"
+      ],
+      "tags": [
+        "肩",
+        "プレートロード"
+      ],
+      "distanceUnit": "km",
+      "movementVariant": "plate_loaded_standing_shoulder_press",
+      "status": "planned",
+      "assetPath": null,
+      "modelId": "mpfb-athlete-v1",
+      "animationId": "plate_loaded_standing_shoulder_press",
+      "gripType": "unspecified",
+      "cameraPreset": "studio_oblique",
+      "cameraAngle": [
+        2.8,
+        2.5,
+        3.4
+      ],
+      "cameraTarget": [
+        0,
+        0.95,
+        0
+      ],
+      "cameraScale": 1.35,
+      "cameraDistance": 5.06,
+      "animationSpeed": 1,
+      "rangeOfMotion": 1,
+      "parameters": {},
+      "references": [
+        "https://boltfitnesssupply.com/products/undertaker-plate-loaded-standing-shoulder-press"
+      ]
     }
   ]
 }
