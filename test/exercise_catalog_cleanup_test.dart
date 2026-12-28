@@ -84,6 +84,65 @@ void main() {
     }
   });
 
+  test('plate-loaded horizontal bench remains separate from other presses', () {
+    const id = 'plate_loaded_bench_press';
+    final form = ExerciseFormCatalog.byId[id]!;
+    expect(form.exerciseName, 'プレートロードベンチプレス');
+    expect(form.category, '胸');
+    expect(form.equipmentLabel, 'プレートロード');
+    expect(form.primaryMuscles, ['pectoralisMajor']);
+    expect(form.secondaryMuscles, ['anteriorDeltoid', 'triceps']);
+    expect(form.recordType, 'weightReps');
+    expect(form.loadMode, 'external');
+    expect(form.selectable, isTrue);
+    expect(form.canonicalExerciseId, isNull);
+    expect(form.available, isFalse);
+    final template = exerciseTemplates.singleWhere((e) => e.exerciseId == id);
+    for (final query in [
+      'プレートロードベンチプレス',
+      'プレートロード式ベンチプレス',
+      'ホリゾンタルベンチプレス',
+      'Plate Loaded Horizontal Bench Press',
+    ]) {
+      expect(template.matchesQuery(query), isTrue);
+    }
+    expect(template.recordType, ExerciseRecordType.weightReps);
+    final record = workout([
+      oldSet('bench_press', 'ベンチプレス', weight: 60),
+      oldSet('plate_loaded_chest_press', 'プレートロードチェストプレス', weight: 30),
+      RecordedSet(
+        exerciseId: id,
+        exerciseName: form.exerciseName,
+        bodyPart: '胸',
+        equipment: 'プレートロード',
+        weight: 40,
+        reps: 8,
+        completed: true,
+      ),
+    ]);
+    final restored = WorkoutRecord.fromJson(record.toJson());
+    expect(restored.exerciseGroups, hasLength(3));
+    final latest = latestSetsForExercise(
+      [restored], form.exerciseName, exerciseId: id,
+    );
+    expect(latest, hasLength(1));
+    expect(latest.single.weight, 40);
+    expect(latest.single.reps, 8);
+  });
+
+  testWidgets('horizontal bench can be found in the all-exercises picker', (t) async {
+    await t.pumpWidget(picker());
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.byKey(const Key('exerciseSearchField')),
+      'ホリゾンタルベンチプレス',
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('selectExerciseplate_loaded_bench_press')), findsOneWidget);
+    expect(find.byKey(const Key('selectExerciseplate_loaded_chest_press')), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
   test('only explicit standard IDs resolve display names; saved names remain intact', () {
     expect(
       exerciseDisplayName('シーテッドロー', exerciseId: 'seated_row'),

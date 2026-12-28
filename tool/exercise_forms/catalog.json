@@ -11868,6 +11868,60 @@
       "parameters": {},
       "startWeight": 0.0,
       "startReps": 10
+    },
+    {
+      "exerciseId": "plate_loaded_bench_press",
+      "exerciseName": "プレートロードベンチプレス",
+      "englishName": "Plate Loaded Horizontal Bench Press",
+      "category": "胸",
+      "aliases": [
+        "プレートロード式ベンチプレス",
+        "プレートロードベンチプレスマシン",
+        "ホリゾンタルベンチプレス",
+        "Plate Loaded Bench Press",
+        "Plate-Loaded Horizontal Bench Press"
+      ],
+      "equipmentId": "plate_loaded_bench_press",
+      "equipmentLabel": "プレートロード",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "pectoralisMajor"
+      ],
+      "secondaryMuscles": [
+        "anteriorDeltoid",
+        "triceps"
+      ],
+      "tags": [
+        "胸",
+        "プレートロード"
+      ],
+      "distanceUnit": "km",
+      "movementVariant": "plate_loaded_bench_press",
+      "status": "planned",
+      "assetPath": null,
+      "modelId": "mpfb-athlete-v1",
+      "animationId": "plate_loaded_bench_press",
+      "gripType": "unspecified",
+      "cameraPreset": "studio_oblique",
+      "cameraAngle": [
+        2.8,
+        2.5,
+        3.4
+      ],
+      "cameraTarget": [
+        0,
+        0.95,
+        0
+      ],
+      "cameraScale": 1.35,
+      "cameraDistance": 5.06,
+      "animationSpeed": 1,
+      "rangeOfMotion": 1,
+      "parameters": {},
+      "references": [
+        "https://www.lifefitness.com/ja-jp/catalog/strength-training/plate-loaded/plate-loaded-iso-lateral-horizontal-bench-press"
+      ]
     }
   ]
 }
