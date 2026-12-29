@@ -1,0 +1,242 @@
+{
+  "assetValidation": {
+    "maleFemaleHeaders": 358,
+    "notVisualOrDeviceQa": true,
+    "passed": true,
+    "uniqueClipCount": 179,
+    "uniqueFiles": 976
+  },
+  "licenses": {
+    "LICENSE": {
+      "bytes": 1077,
+      "sha256": "7e6bfd79d84a38822a178600383599a302d0ad5b84738d9fd6024630c1241a90"
+    },
+    "PROVENANCE.md": {
+      "bytes": 2616,
+      "sha256": "ca219a9657369ff08b2a094fe4697e3032e15592dcc2fb5fe84413c0f76c57fb"
+    },
+    "data/equipment/gym3d-LICENSE.txt": {
+      "bytes": 1068,
+      "sha256": "4ecfd208cb0529e99a8865a7977683647a2d0e10dff4783449c07513e1c34cd5"
+    },
+    "node_modules/three/LICENSE": {
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    "package-lock.json": {
+      "bytes": 85922,
+      "sha256": "40b9793266f8a65006109298594d64c70ccf33c79cc2c1751db053a2fc9a0fe5"
+    }
+  },
+  "packages": {
+    "allCandidateAndReviewClips": {
+      "fileReferences": 2642,
+      "rawBytesRepeatedPerExercise": 917523312,
+      "rawBytesUniqueContent": 105479469,
+      "rawBytesUniquePaths": 105807402,
+      "uniqueClips": 179,
+      "uniquePaths": 976
+    },
+    "strongCandidates": {
+      "fileReferences": 2236,
+      "rawBytesRepeatedPerExercise": 777499840,
+      "rawBytesUniqueContent": 97194447,
+      "rawBytesUniquePaths": 97213707,
+      "uniqueClips": 160,
+      "uniquePaths": 892
+    }
+  },
+  "setkeepBase": "c690d5a540c95c09cd50449ab0c956441fc6ade4",
+  "summary": {
+    "all": {
+      "review": 29,
+      "strong": 161,
+      "unmatched": 28
+    },
+    "existing": {
+      "review": 11,
+      "strong": 109,
+      "unmatched": 1
+    },
+    "initialMissing": {
+      "review": 13,
+      "strong": 54,
+      "unmatched": 30
+    },
+    "missing": {
+      "review": 18,
+      "strong": 52,
+      "unmatched": 27
+    },
+    "selectable": 218,
+    "self": {
+      "review": 1,
+      "strong": 11,
+      "unmatched": 0
+    },
+    "vital": {
+      "review": 10,
+      "strong": 98,
+      "unmatched": 1
+    }
+  },
+  "upstream": {
+    "commit": "61230a8e997d0199d31db7978fc77ba22f13c1dd",
+    "repository": "https://github.com/cihataykas/talktofit-3d-exercises",
+    "tag": "v2.2.4"
+  },
+  "finalEquipmentEvidence": {
+    "machine-chest-press": {
+      "female": {
+        "pieces": [
+          "gym-iso-bench-press"
+        ],
+        "rigid": [
+          "gym-iso-bench-press-1",
+          "gym-iso-bench-press-2"
+        ]
+      },
+      "male": {
+        "pieces": [
+          "gym-iso-bench-press"
+        ],
+        "rigid": [
+          "gym-iso-bench-press-1",
+          "gym-iso-bench-press-2"
+        ]
+      }
+    },
+    "incline-machine-chest-press": {
+      "female": {
+        "pieces": [
+          "gym-iso-incline-press"
+        ],
+        "rigid": [
+          "gym-iso-incline-press-1",
+          "gym-iso-incline-press-2"
+        ]
+      },
+      "male": {
+        "pieces": [
+          "gym-iso-incline-press"
+        ],
+        "rigid": [
+          "gym-iso-incline-press-1",
+          "gym-iso-incline-press-2"
+        ]
+      }
+    },
+    "decline-machine-chest-press": {
+      "female": {
+        "pieces": [
+          "gym-iso-decline-press"
+        ],
+        "rigid": [
+          "gym-iso-decline-press-1",
+          "gym-iso-decline-press-2"
+        ]
+      },
+      "male": {
+        "pieces": [
+          "gym-iso-decline-press"
+        ],
+        "rigid": [
+          "gym-iso-decline-press-1",
+          "gym-iso-decline-press-2"
+        ]
+      }
+    },
+    "pendulum-squat-v-squat": {
+      "female": {
+        "pieces": [
+          "gym-pendulum-squat"
+        ],
+        "rigid": [
+          "gym-pendulum-squat-1"
+        ]
+      },
+      "male": {
+        "pieces": [
+          "gym-pendulum-squat"
+        ],
+        "rigid": [
+          "gym-pendulum-squat-1"
+        ]
+      }
+    },
+    "machine-neutral-row": {
+      "female": {
+        "pieces": [
+          "gym-iso-row"
+        ],
+        "rigid": [
+          "gym-iso-row-1",
+          "gym-iso-row-2"
+        ]
+      },
+      "male": {
+        "pieces": [
+          "gym-iso-row"
+        ],
+        "rigid": [
+          "gym-iso-row-1",
+          "gym-iso-row-2"
+        ]
+      }
+    },
+    "selectorized-overhead-press-machine": {
+      "female": {
+        "pieces": [
+          "gym-shoulder-press"
+        ],
+        "rigid": [
+          "gym-shoulder-press-1",
+          "gym-shoulder-press-2",
+          "gym-shoulder-press-3"
+        ]
+      },
+      "male": {
+        "pieces": [
+          "gym-shoulder-press"
+        ],
+        "rigid": [
+          "gym-shoulder-press-1",
+          "gym-shoulder-press-2",
+          "gym-shoulder-press-3"
+        ]
+      }
+    },
+    "machine-45-degree-back-extension": {
+      "female": {
+        "pieces": [],
+        "rigid": []
+      },
+      "male": {
+        "pieces": [],
+        "rigid": []
+      }
+    },
+    "machine-plate-loaded-front-military-press": {
+      "female": {
+        "pieces": [
+          "gym-iso-shoulder-press"
+        ],
+        "rigid": [
+          "gym-iso-shoulder-press-1",
+          "gym-iso-shoulder-press-2"
+        ]
+      },
+      "male": {
+        "pieces": [
+          "gym-iso-shoulder-press"
+        ],
+        "rigid": [
+          "gym-iso-shoulder-press-1",
+          "gym-iso-shoulder-press-2"
+        ]
+      }
+    }
+  },
+  "verificationSourceCommit": "466c75726d733793eec6c262a2e73e60c2193b1a",
+  "status": "static_verified_visual_and_device_pending"
+}
