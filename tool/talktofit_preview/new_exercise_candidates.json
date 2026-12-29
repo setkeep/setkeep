@@ -1,0 +1,2023 @@
+{
+  "schemaVersion": 1,
+  "provider": "TalktoFit",
+  "upstreamVersion": "v2.2.4",
+  "upstreamCommit": "61230a8e997d0199d31db7978fc77ba22f13c1dd",
+  "scope": "53 approved priority new candidates; 52 new catalog entries, one held; no runtime media activation",
+  "notes": [
+    "Source movement definitions and catalog checked; not visually verified.",
+    "Provider's muscle shares are illustrative and not converted to exercise records. Existing coarse taxonomy uses a proxy only where explicit: Upper Back → trapezius; Core → rectusAbdominis/obliques; Tibialis → calves (existing lower-leg group includes tibialis anterior mesh). Hip Flexors and Abductors are unrepresented; no invented exact mapping.",
+    "Record values are entered by the user; clips do not define starting weights, rep counts or machine availability.",
+    "Full-body movements use an existing category plus 全身 tag; the cardio entries record duration only without fictitious distance.",
+    "Existing compatible IDs and aliases remain untouched. No preview linkage until human visual review and packaging; disabled rows must never be consumed as active mappings."
+  ],
+  "entries": [
+    {
+      "providerClipId": "wide-grip-barbell-bench-press",
+      "upstreamName": "Wide-Grip Barbell Bench Press",
+      "requestedName": "ワイドグリップベンチプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L12",
+      "sourceMuscleGroups": [
+        "Chest",
+        "Front Delts",
+        "Triceps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "bench_press"
+      ],
+      "motionDistinction": "同じ水平バーベルでもグリップ幅が明示的に広い",
+      "decision": "add",
+      "exerciseId": "wide_grip_bench_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ワイドグリップベンチプレス",
+      "category": "胸",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "pectoralisMajor"
+      ],
+      "secondaryMuscles": [
+        "anteriorDeltoid",
+        "triceps"
+      ]
+    },
+    {
+      "providerClipId": "reverse-grip-barbell-bench-press",
+      "upstreamName": "Reverse-Grip Barbell Bench Press",
+      "requestedName": "リバースグリップベンチプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L12",
+      "sourceMuscleGroups": [
+        "Chest",
+        "Triceps",
+        "Front Delts"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "bench_press"
+      ],
+      "motionDistinction": "同じ水平バーベルでも逆手",
+      "decision": "add",
+      "exerciseId": "reverse_grip_bench_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "リバースグリップベンチプレス",
+      "category": "胸",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "pectoralisMajor"
+      ],
+      "secondaryMuscles": [
+        "triceps",
+        "anteriorDeltoid"
+      ]
+    },
+    {
+      "providerClipId": "barbell-floor-press",
+      "upstreamName": "Barbell Floor Press",
+      "requestedName": "バーベルフロアプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L24",
+      "sourceMuscleGroups": [
+        "Triceps",
+        "Chest",
+        "Front Delts"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "bench_press"
+      ],
+      "motionDistinction": "床で行うためベンチと軌道下限が異なる",
+      "decision": "add",
+      "exerciseId": "barbell_floor_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "バーベルフロアプレス",
+      "category": "胸",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "triceps",
+        "pectoralisMajor"
+      ],
+      "secondaryMuscles": [
+        "anteriorDeltoid"
+      ]
+    },
+    {
+      "providerClipId": "smith-machine-close-grip-bench-press",
+      "upstreamName": "Smith Machine Close Grip Bench Press",
+      "requestedName": "スミスマシンナローベンチプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L19",
+      "sourceMuscleGroups": [
+        "Triceps",
+        "Chest",
+        "Front Delts"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "スミスマシン",
+      "relatedExistingIds": [
+        "smith_bench_press",
+        "close_grip_bench_press"
+      ],
+      "motionDistinction": "水平スミス固定軌道のナローグリップ",
+      "decision": "add",
+      "exerciseId": "smith_close_grip_bench_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "スミスマシンナローベンチプレス",
+      "category": "腕",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "triceps"
+      ],
+      "secondaryMuscles": [
+        "pectoralisMajor",
+        "anteriorDeltoid"
+      ]
+    },
+    {
+      "providerClipId": "dumbbell-single-arm-chest-press",
+      "upstreamName": "Dumbbell Single Arm Chest Press",
+      "requestedName": "ワンハンドダンベルチェストプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L32",
+      "sourceMuscleGroups": [
+        "Chest",
+        "Front Delts",
+        "Triceps",
+        "Core"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "ダンベル",
+      "relatedExistingIds": [
+        "flat_dumbbell_press"
+      ],
+      "motionDistinction": "片側1本のダンベル・水平ベンチ",
+      "decision": "add",
+      "exerciseId": "single_arm_dumbbell_chest_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ワンハンドダンベルチェストプレス",
+      "category": "胸",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "pectoralisMajor"
+      ],
+      "secondaryMuscles": [
+        "anteriorDeltoid",
+        "triceps",
+        "rectusAbdominis",
+        "obliques"
+      ]
+    },
+    {
+      "providerClipId": "cable-bench-press",
+      "upstreamName": "Cable Bench Press",
+      "requestedName": "ケーブルベンチプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L44",
+      "sourceMuscleGroups": [
+        "Chest",
+        "Front Delts",
+        "Triceps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "ケーブル",
+      "relatedExistingIds": [
+        "bench_press",
+        "cable_fly"
+      ],
+      "motionDistinction": "水平ベンチでケーブルにより押す（フライとは別）",
+      "decision": "add",
+      "exerciseId": "cable_bench_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ケーブルベンチプレス",
+      "category": "胸",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "pectoralisMajor"
+      ],
+      "secondaryMuscles": [
+        "anteriorDeltoid",
+        "triceps"
+      ]
+    },
+    {
+      "providerClipId": "neutral-grip-dumbbell-bench-press",
+      "upstreamName": "Neutral-Grip Dumbbell Bench Press",
+      "requestedName": "ニュートラルグリップダンベルベンチプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L30",
+      "sourceMuscleGroups": [
+        "Chest",
+        "Triceps",
+        "Front Delts"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "ダンベル",
+      "relatedExistingIds": [
+        "flat_dumbbell_press"
+      ],
+      "motionDistinction": "水平ダンベルのニュートラルグリップ",
+      "decision": "add",
+      "exerciseId": "neutral_grip_dumbbell_bench_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ニュートラルグリップダンベルベンチプレス",
+      "category": "胸",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "pectoralisMajor"
+      ],
+      "secondaryMuscles": [
+        "triceps",
+        "anteriorDeltoid"
+      ]
+    },
+    {
+      "providerClipId": "wide-grip-lat-pulldown",
+      "upstreamName": "Wide-Grip Lat Pulldown",
+      "requestedName": "ワイドグリップラットプルダウン",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/l_pulls.py#L54",
+      "sourceMuscleGroups": [
+        "Lats",
+        "Upper Back",
+        "Rear Delts",
+        "Biceps",
+        "Traps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "ケーブル",
+      "relatedExistingIds": [
+        "lat_pulldown",
+        "mag_wide",
+        "neutral_grip_lat_pulldown"
+      ],
+      "motionDistinction": "ストレートバーを広い順手で引く、MAGグリップとは区別",
+      "decision": "add",
+      "exerciseId": "wide_grip_lat_pulldown",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ワイドグリップラットプルダウン",
+      "category": "背中",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "latissimusDorsi",
+        "trapezius"
+      ],
+      "secondaryMuscles": [
+        "posteriorDeltoid",
+        "biceps"
+      ]
+    },
+    {
+      "providerClipId": "yates-row",
+      "upstreamName": "Yates Row",
+      "requestedName": "イエーツロー",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/k_rows.py#L17",
+      "sourceMuscleGroups": [
+        "Lats",
+        "Upper Back",
+        "Biceps",
+        "Traps",
+        "Lower Back"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "bent_over_row"
+      ],
+      "motionDistinction": "上体角度と逆手が既存ベントオーバーローと異なる",
+      "decision": "add",
+      "exerciseId": "yates_row",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "イエーツロー",
+      "category": "背中",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "latissimusDorsi",
+        "trapezius"
+      ],
+      "secondaryMuscles": [
+        "biceps",
+        "erectorSpinae"
+      ]
+    },
+    {
+      "providerClipId": "single-arm-landmine-row",
+      "upstreamName": "Single-Arm Landmine Row",
+      "requestedName": "ランドマインワンハンドロー",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/k_rows.py#L50",
+      "sourceMuscleGroups": [
+        "Upper Back",
+        "Lats",
+        "Rear Delts",
+        "Biceps",
+        "Traps",
+        "Lower Back"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "ランドマイン",
+      "relatedExistingIds": [
+        "t_bar_row",
+        "meadows_row"
+      ],
+      "motionDistinction": "片側のランドマインロー。メドウズローのバーへの向き・肘/握り設定と異なる",
+      "decision": "add",
+      "exerciseId": "single_arm_landmine_row",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ランドマインワンハンドロー",
+      "category": "背中",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "trapezius",
+        "latissimusDorsi"
+      ],
+      "secondaryMuscles": [
+        "posteriorDeltoid",
+        "biceps",
+        "erectorSpinae"
+      ]
+    },
+    {
+      "providerClipId": "smith-machine-bent-over-row",
+      "upstreamName": "Smith Machine Bent-Over Row",
+      "requestedName": "スミスマシンベントオーバーロー",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/k_rows.py#L21",
+      "sourceMuscleGroups": [
+        "Upper Back",
+        "Lats",
+        "Rear Delts",
+        "Biceps",
+        "Traps",
+        "Lower Back"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "スミスマシン",
+      "relatedExistingIds": [
+        "bent_over_row"
+      ],
+      "motionDistinction": "スミスレールの固定軌道でバーを引く",
+      "decision": "add",
+      "exerciseId": "smith_bent_over_row",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "スミスマシンベントオーバーロー",
+      "category": "背中",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "trapezius",
+        "latissimusDorsi"
+      ],
+      "secondaryMuscles": [
+        "posteriorDeltoid",
+        "biceps",
+        "erectorSpinae"
+      ]
+    },
+    {
+      "providerClipId": "barbell-pullover",
+      "upstreamName": "Barbell Pullover",
+      "requestedName": "バーベルプルオーバー",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L47",
+      "sourceMuscleGroups": [
+        "Lats",
+        "Chest",
+        "Triceps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "dumbbell_pullover",
+        "machine_pullover"
+      ],
+      "motionDistinction": "バーベルと水平ベンチのプルオーバー",
+      "decision": "add",
+      "exerciseId": "barbell_pullover",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "バーベルプルオーバー",
+      "category": "背中",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "latissimusDorsi"
+      ],
+      "secondaryMuscles": [
+        "pectoralisMajor",
+        "triceps"
+      ]
+    },
+    {
+      "providerClipId": "wide-grip-pull-up",
+      "upstreamName": "Wide-Grip Pull-Up",
+      "requestedName": "ワイドグリップチンニング",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/l_pulls.py#L23",
+      "sourceMuscleGroups": [
+        "Lats",
+        "Upper Back",
+        "Biceps",
+        "Rear Delts",
+        "Forearms",
+        "Traps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "chin_up"
+      ],
+      "motionDistinction": "既存標準幅の懸垂と異なるワイドグリップ",
+      "decision": "add",
+      "exerciseId": "wide_grip_pull_up",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ワイドグリップチンニング",
+      "category": "背中",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "latissimusDorsi",
+        "trapezius"
+      ],
+      "secondaryMuscles": [
+        "biceps",
+        "posteriorDeltoid",
+        "forearms"
+      ]
+    },
+    {
+      "providerClipId": "neutral-grip-pull-up",
+      "upstreamName": "Neutral-Grip Pull-Up",
+      "requestedName": "ニュートラルグリップチンニング",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/l_pulls.py#L23",
+      "sourceMuscleGroups": [
+        "Lats",
+        "Biceps",
+        "Upper Back",
+        "Forearms"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "chin_up"
+      ],
+      "motionDistinction": "既存順手の懸垂ではなくパラレルハンドル",
+      "decision": "add",
+      "exerciseId": "neutral_grip_pull_up",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ニュートラルグリップチンニング",
+      "category": "背中",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "latissimusDorsi"
+      ],
+      "secondaryMuscles": [
+        "biceps",
+        "trapezius",
+        "forearms"
+      ]
+    },
+    {
+      "providerClipId": "standing-dumbbell-overhead-press",
+      "upstreamName": "Standing Dumbbell Overhead Press",
+      "requestedName": "立位ダンベルショルダープレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/h_press.py#L75",
+      "sourceMuscleGroups": [
+        "Front Delts",
+        "Side Delts",
+        "Triceps",
+        "Traps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "ダンベル",
+      "relatedExistingIds": [
+        "dumbbell_shoulder_press",
+        "plate_loaded_standing_shoulder_press"
+      ],
+      "motionDistinction": "旧ダンベルは座位（seated:true）。新規は立位ダンベル、プレートロード専用機とは別",
+      "decision": "add",
+      "exerciseId": "standing_dumbbell_shoulder_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "立位ダンベルショルダープレス",
+      "category": "肩",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "anteriorDeltoid"
+      ],
+      "secondaryMuscles": [
+        "lateralDeltoid",
+        "triceps",
+        "trapezius"
+      ]
+    },
+    {
+      "providerClipId": "z-press",
+      "upstreamName": "Z Press",
+      "requestedName": "Zプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/h_press.py#L69",
+      "sourceMuscleGroups": [
+        "Front Delts",
+        "Side Delts",
+        "Triceps",
+        "Traps",
+        "Core"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "military_press"
+      ],
+      "motionDistinction": "床に座って脚を伸ばすバーベルプレス",
+      "decision": "add",
+      "exerciseId": "z_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "Zプレス",
+      "category": "肩",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "anteriorDeltoid"
+      ],
+      "secondaryMuscles": [
+        "lateralDeltoid",
+        "triceps",
+        "trapezius",
+        "rectusAbdominis",
+        "obliques"
+      ]
+    },
+    {
+      "providerClipId": "dumbbell-push-press",
+      "upstreamName": "Dumbbell Push Press",
+      "requestedName": "ダンベルプッシュプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/h_press.py#L88",
+      "sourceMuscleGroups": [
+        "Front Delts",
+        "Side Delts",
+        "Triceps",
+        "Quads",
+        "Glutes"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "ダンベル",
+      "relatedExistingIds": [
+        "standing_dumbbell_shoulder_press",
+        "dumbbell_shoulder_press"
+      ],
+      "motionDistinction": "膝を一度曲げ脚のドライブを使う立位ダンベルプレス",
+      "decision": "add",
+      "exerciseId": "dumbbell_push_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ダンベルプッシュプレス",
+      "category": "肩",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "anteriorDeltoid"
+      ],
+      "secondaryMuscles": [
+        "lateralDeltoid",
+        "triceps",
+        "quadriceps",
+        "gluteus"
+      ]
+    },
+    {
+      "providerClipId": "barbell-front-raise",
+      "upstreamName": "Barbell Front Raise",
+      "requestedName": "バーベルフロントレイズ",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/i_raise.py#L46",
+      "sourceMuscleGroups": [
+        "Front Delts",
+        "Side Delts",
+        "Chest"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "front_raise"
+      ],
+      "motionDistinction": "ダンベルではなくバーベルで前方挙上",
+      "decision": "add",
+      "exerciseId": "barbell_front_raise",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "バーベルフロントレイズ",
+      "category": "肩",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "anteriorDeltoid"
+      ],
+      "secondaryMuscles": [
+        "lateralDeltoid",
+        "pectoralisMajor"
+      ]
+    },
+    {
+      "providerClipId": "band-lateral-raise",
+      "upstreamName": "Band Lateral Raise",
+      "requestedName": "バンドサイドレイズ",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/i_raise.py#L18",
+      "sourceMuscleGroups": [
+        "Side Delts",
+        "Front Delts",
+        "Traps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "バンド",
+      "relatedExistingIds": [
+        "lateral_raise",
+        "cable_lateral_raise"
+      ],
+      "motionDistinction": "バンドの負荷単位が現行スキーマにない。kg・自重への置換はしない",
+      "decision": "hold",
+      "exerciseId": null,
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false
+    },
+    {
+      "providerClipId": "cuban-press",
+      "upstreamName": "Cuban Press",
+      "requestedName": "キューバンプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/i_raise.py#L81",
+      "sourceMuscleGroups": [
+        "Front Delts",
+        "Side Delts",
+        "Rear Delts",
+        "Triceps",
+        "Traps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "upright_row",
+        "military_press"
+      ],
+      "motionDistinction": "軽量バーで外旋を含む複合挙上",
+      "decision": "add",
+      "exerciseId": "cuban_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "キューバンプレス",
+      "category": "肩",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "anteriorDeltoid",
+        "lateralDeltoid"
+      ],
+      "secondaryMuscles": [
+        "posteriorDeltoid",
+        "triceps",
+        "trapezius"
+      ]
+    },
+    {
+      "providerClipId": "cable-bar-reverse-grip-curl",
+      "upstreamName": "Cable Bar Reverse Grip Curl",
+      "requestedName": "ケーブルリバースカール",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/j_arms.py#L28",
+      "sourceMuscleGroups": [
+        "Forearms",
+        "Biceps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "ケーブル",
+      "relatedExistingIds": [
+        "reverse_curl",
+        "cable_curl"
+      ],
+      "motionDistinction": "逆手のストレートケーブルバー、バーベルリバースカールとは別",
+      "decision": "add",
+      "exerciseId": "cable_reverse_curl",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ケーブルリバースカール",
+      "category": "腕",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "forearms"
+      ],
+      "secondaryMuscles": [
+        "biceps"
+      ]
+    },
+    {
+      "providerClipId": "ez-bar-reverse-preacher-curl",
+      "upstreamName": "EZ Bar Reverse Preacher Curl",
+      "requestedName": "EZバーリバースプリーチャーカール",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/j_arms.py#L41",
+      "sourceMuscleGroups": [
+        "Forearms",
+        "Biceps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "EZバー",
+      "relatedExistingIds": [
+        "preacher_curl",
+        "reverse_curl"
+      ],
+      "motionDistinction": "EZバーを逆手でプリーチャー台に支持してカール",
+      "decision": "add",
+      "exerciseId": "ez_bar_reverse_preacher_curl",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "EZバーリバースプリーチャーカール",
+      "category": "腕",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "forearms"
+      ],
+      "secondaryMuscles": [
+        "biceps"
+      ]
+    },
+    {
+      "providerClipId": "dumbbell-decline-skullcrusher",
+      "upstreamName": "Dumbbell Decline Skullcrusher",
+      "requestedName": "ダンベルトライセプスエクステンション（デクライン）",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L54",
+      "sourceMuscleGroups": [
+        "Triceps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "ダンベル",
+      "relatedExistingIds": [
+        "dumbbell_skull_crusher",
+        "french_press"
+      ],
+      "motionDistinction": "デクラインベンチ（上流定義−18度）で肘伸展",
+      "decision": "add",
+      "exerciseId": "decline_dumbbell_skull_crusher",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ダンベルトライセプスエクステンション（デクライン）",
+      "category": "腕",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "triceps"
+      ],
+      "secondaryMuscles": []
+    },
+    {
+      "providerClipId": "bodyweight-squat",
+      "upstreamName": "Bodyweight Squat",
+      "requestedName": "自重スクワット",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L21",
+      "sourceMuscleGroups": [
+        "Quads",
+        "Glutes",
+        "Adductors",
+        "Hamstrings"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "barbell_squat"
+      ],
+      "motionDistinction": "器具なしのスクワット。外部重量を記録しない",
+      "decision": "add",
+      "exerciseId": "bodyweight_squat",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "自重スクワット",
+      "category": "脚",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "quadriceps",
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "adductors",
+        "hamstrings"
+      ]
+    },
+    {
+      "providerClipId": "pause-squat",
+      "upstreamName": "Pause Squat",
+      "requestedName": "ポーズスクワット",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L23",
+      "sourceMuscleGroups": [
+        "Quads",
+        "Glutes",
+        "Adductors",
+        "Lower Back",
+        "Hamstrings"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "barbell_squat"
+      ],
+      "motionDistinction": "ボトムを保つバーベルバックスクワット",
+      "decision": "add",
+      "exerciseId": "barbell_pause_squat",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ポーズスクワット",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "quadriceps",
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "adductors",
+        "erectorSpinae",
+        "hamstrings"
+      ]
+    },
+    {
+      "providerClipId": "barbell-box-squats",
+      "upstreamName": "Barbell Box Squats",
+      "requestedName": "ボックススクワット",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L28",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Quads",
+        "Hamstrings",
+        "Adductors",
+        "Lower Back"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "barbell_squat"
+      ],
+      "motionDistinction": "ボックスへ接触して切り返すバーベルバックスクワット",
+      "decision": "add",
+      "exerciseId": "barbell_box_squat",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ボックススクワット",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "gluteus",
+        "quadriceps"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "adductors",
+        "erectorSpinae"
+      ]
+    },
+    {
+      "providerClipId": "zercher-squat",
+      "upstreamName": "Zercher Squat",
+      "requestedName": "ゼルチャースクワット",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L71",
+      "sourceMuscleGroups": [
+        "Quads",
+        "Glutes",
+        "Core",
+        "Upper Back",
+        "Biceps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core",
+        "Upper Back"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "front_squat"
+      ],
+      "motionDistinction": "バーを肘窩で保持する方式、フロントラックと区別",
+      "decision": "add",
+      "exerciseId": "zercher_squat",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ゼルチャースクワット",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "quadriceps",
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "rectusAbdominis",
+        "obliques",
+        "trapezius",
+        "biceps"
+      ]
+    },
+    {
+      "providerClipId": "sissy-squat",
+      "upstreamName": "Sissy Squat",
+      "requestedName": "シシースクワット",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/c_legs.py#L73",
+      "sourceMuscleGroups": [
+        "Quads",
+        "Hip Flexors",
+        "Core"
+      ],
+      "unrepresentedGroups": [
+        "Hip Flexors"
+      ],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "bodyweight_squat"
+      ],
+      "motionDistinction": "器具なし、膝主体で体を後傾させるシシースクワット",
+      "decision": "add",
+      "exerciseId": "sissy_squat",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "シシースクワット",
+      "category": "脚",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "quadriceps"
+      ],
+      "secondaryMuscles": [
+        "rectusAbdominis",
+        "obliques"
+      ]
+    },
+    {
+      "providerClipId": "pistol-squat",
+      "upstreamName": "Pistol Squat",
+      "requestedName": "ピストルスクワット",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/b_lunge.py#L72",
+      "sourceMuscleGroups": [
+        "Quads",
+        "Glutes",
+        "Adductors",
+        "Hip Flexors"
+      ],
+      "unrepresentedGroups": [
+        "Hip Flexors"
+      ],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "bodyweight_squat",
+        "bulgarian_split_squat"
+      ],
+      "motionDistinction": "片脚で支持、遊脚を前方へ出す自重スクワット",
+      "decision": "add",
+      "exerciseId": "pistol_squat",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ピストルスクワット",
+      "category": "脚",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "quadriceps",
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "adductors"
+      ]
+    },
+    {
+      "providerClipId": "reverse-hack-squat",
+      "upstreamName": "Reverse Hack Squat",
+      "requestedName": "リバースハックスクワット",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/c_legs.py#L68",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Quads",
+        "Hamstrings"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "マシン",
+      "relatedExistingIds": [
+        "hack_squat"
+      ],
+      "motionDistinction": "胸側をパッドに向けるリバースハック。旧バックパッドと別",
+      "decision": "add",
+      "exerciseId": "reverse_hack_squat",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "リバースハックスクワット",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "gluteus",
+        "quadriceps"
+      ],
+      "secondaryMuscles": [
+        "hamstrings"
+      ]
+    },
+    {
+      "providerClipId": "cossack-squat",
+      "upstreamName": "Cossack Squat",
+      "requestedName": "コサックスクワット",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/b_lunge.py#L84",
+      "sourceMuscleGroups": [
+        "Adductors",
+        "Quads",
+        "Glutes",
+        "Hamstrings"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "bodyweight_squat",
+        "split_squat"
+      ],
+      "motionDistinction": "自重で左右に深く移動する横方向のスクワット",
+      "decision": "add",
+      "exerciseId": "cossack_squat",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "コサックスクワット",
+      "category": "脚",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "adductors",
+        "quadriceps",
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "hamstrings"
+      ]
+    },
+    {
+      "providerClipId": "deficit-deadlift",
+      "upstreamName": "Deficit Deadlift",
+      "requestedName": "デフィシットデッドリフト",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L13",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Hamstrings",
+        "Lower Back",
+        "Quads",
+        "Upper Back",
+        "Traps",
+        "Forearms"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "deadlift",
+        "romanian_deadlift"
+      ],
+      "motionDistinction": "台上から床のバーベルを引くデフィシット",
+      "decision": "add",
+      "exerciseId": "deficit_deadlift",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "デフィシットデッドリフト",
+      "category": "背中",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "gluteus",
+        "hamstrings"
+      ],
+      "secondaryMuscles": [
+        "erectorSpinae",
+        "quadriceps",
+        "trapezius",
+        "forearms"
+      ]
+    },
+    {
+      "providerClipId": "barbell-stiff-leg-deadlifts",
+      "upstreamName": "Barbell Stiff Leg Deadlifts",
+      "requestedName": "スティッフレッグデッドリフト",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L20",
+      "sourceMuscleGroups": [
+        "Hamstrings",
+        "Glutes",
+        "Lower Back",
+        "Adductors",
+        "Forearms",
+        "Upper Back"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "romanian_deadlift",
+        "deadlift"
+      ],
+      "motionDistinction": "上流ヒンジ・膝屈曲設定がRDLと異なる明示的バリエーション",
+      "decision": "add",
+      "exerciseId": "barbell_stiff_leg_deadlift",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "スティッフレッグデッドリフト",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "hamstrings",
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "erectorSpinae",
+        "adductors",
+        "forearms",
+        "trapezius"
+      ]
+    },
+    {
+      "providerClipId": "barbell-reverse-lunge",
+      "upstreamName": "Barbell Reverse Lunge",
+      "requestedName": "バーベルリバースランジ",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/b_lunge.py#L20",
+      "sourceMuscleGroups": [
+        "Quads",
+        "Glutes",
+        "Hamstrings",
+        "Adductors",
+        "Calves"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "reverse_lunge"
+      ],
+      "motionDistinction": "既存ダンベルの後方ランジとは異なりバーベル",
+      "decision": "add",
+      "exerciseId": "barbell_reverse_lunge",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "バーベルリバースランジ",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "quadriceps",
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "adductors",
+        "calves"
+      ]
+    },
+    {
+      "providerClipId": "dumbbell-lateral-lunge",
+      "upstreamName": "Dumbbell Lateral Lunge",
+      "requestedName": "ダンベルサイドランジ",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/b_lunge.py#L82",
+      "sourceMuscleGroups": [
+        "Adductors",
+        "Glutes",
+        "Quads",
+        "Hamstrings"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "ダンベル",
+      "relatedExistingIds": [
+        "lunge",
+        "cossack_squat"
+      ],
+      "motionDistinction": "ゴブレット保持のダンベルで左右ランジ（上流はGOBLET）",
+      "decision": "add",
+      "exerciseId": "dumbbell_lateral_lunge",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ダンベルサイドランジ",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "adductors",
+        "gluteus",
+        "quadriceps"
+      ],
+      "secondaryMuscles": [
+        "hamstrings"
+      ]
+    },
+    {
+      "providerClipId": "b-stance-hip-thrust",
+      "upstreamName": "B-Stance Hip Thrust",
+      "requestedName": "Bスタンスヒップスラスト",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L103",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Hamstrings",
+        "Quads",
+        "Core"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "hip_thrust"
+      ],
+      "motionDistinction": "補助脚を前方にずらすBスタンスのバーベルヒップスラスト",
+      "decision": "add",
+      "exerciseId": "b_stance_hip_thrust",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "Bスタンスヒップスラスト",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "quadriceps",
+        "rectusAbdominis",
+        "obliques"
+      ]
+    },
+    {
+      "providerClipId": "single-leg-glute-bridge",
+      "upstreamName": "Single Leg Glute Bridge",
+      "requestedName": "シングルレッググルートブリッジ",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L95",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Hamstrings",
+        "Core",
+        "Abductors"
+      ],
+      "unrepresentedGroups": [
+        "Abductors"
+      ],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "glute_bridge"
+      ],
+      "motionDistinction": "床で片脚を浮かせる自重ブリッジ",
+      "decision": "add",
+      "exerciseId": "single_leg_glute_bridge",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "シングルレッググルートブリッジ",
+      "category": "脚",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "rectusAbdominis",
+        "obliques"
+      ]
+    },
+    {
+      "providerClipId": "tibialis-raise",
+      "upstreamName": "Tibialis Raise",
+      "requestedName": "チビアリスレイズ",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/e_glutes.py#L122",
+      "sourceMuscleGroups": [
+        "Tibialis"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Tibialis"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "standing_calf_raise"
+      ],
+      "motionDistinction": "壁に背をもたせて足関節を背屈する自重レイズ、底屈するカーフレイズとは別",
+      "decision": "add",
+      "exerciseId": "tibialis_raise",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ティビアリスレイズ",
+      "category": "脚",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "calves"
+      ],
+      "secondaryMuscles": []
+    },
+    {
+      "providerClipId": "power-clean-no-overhead-press",
+      "upstreamName": "Power Clean - no overhead press",
+      "requestedName": "パワークリーン",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L31",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Quads",
+        "Hamstrings",
+        "Traps",
+        "Upper Back",
+        "Front Delts",
+        "Calves",
+        "Lower Back"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "deadlift"
+      ],
+      "motionDistinction": "床引きから浅いキャッチのクリーン（頭上プレスなし）",
+      "decision": "add",
+      "exerciseId": "power_clean",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "パワークリーン",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "gluteus",
+        "quadriceps"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "trapezius",
+        "anteriorDeltoid",
+        "calves",
+        "erectorSpinae"
+      ]
+    },
+    {
+      "providerClipId": "hang-clean",
+      "upstreamName": "Hang Clean",
+      "requestedName": "ハングクリーン",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L33",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Quads",
+        "Hamstrings",
+        "Traps",
+        "Upper Back",
+        "Front Delts",
+        "Calves",
+        "Lower Back"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "power_clean"
+      ],
+      "motionDistinction": "ハング始動と深いキャッチ、パワークリーンと分離",
+      "decision": "add",
+      "exerciseId": "hang_clean",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ハングクリーン",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "gluteus",
+        "quadriceps"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "trapezius",
+        "anteriorDeltoid",
+        "calves",
+        "erectorSpinae"
+      ]
+    },
+    {
+      "providerClipId": "barbell-clean-and-jerk",
+      "upstreamName": "Barbell Clean and Jerk",
+      "requestedName": "クリーン＆ジャーク",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L37",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Quads",
+        "Hamstrings",
+        "Traps",
+        "Upper Back",
+        "Front Delts",
+        "Calves",
+        "Lower Back",
+        "Triceps",
+        "Side Delts"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "power_clean",
+        "hang_clean"
+      ],
+      "motionDistinction": "床引き・クリーン・ジャークを含む複合動作",
+      "decision": "add",
+      "exerciseId": "barbell_clean_and_jerk",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "クリーン＆ジャーク",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "gluteus",
+        "quadriceps"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "trapezius",
+        "anteriorDeltoid",
+        "calves",
+        "erectorSpinae",
+        "triceps",
+        "lateralDeltoid"
+      ]
+    },
+    {
+      "providerClipId": "barbell-snatch",
+      "upstreamName": "Barbell Snatch",
+      "requestedName": "バーベルスナッチ",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L45",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Quads",
+        "Hamstrings",
+        "Traps",
+        "Upper Back",
+        "Side Delts",
+        "Front Delts",
+        "Calves",
+        "Lower Back"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Upper Back"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "power_clean",
+        "barbell_clean_and_jerk"
+      ],
+      "motionDistinction": "ワイドグリップで頭上キャッチ、クリーン系とは別",
+      "decision": "add",
+      "exerciseId": "barbell_snatch",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "バーベルスナッチ",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "gluteus",
+        "trapezius"
+      ],
+      "secondaryMuscles": [
+        "quadriceps",
+        "hamstrings",
+        "lateralDeltoid",
+        "anteriorDeltoid",
+        "calves",
+        "erectorSpinae"
+      ]
+    },
+    {
+      "providerClipId": "kettlebell-swing",
+      "upstreamName": "Kettlebell Swing",
+      "requestedName": "ケトルベルスイング",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L55",
+      "sourceMuscleGroups": [
+        "Glutes",
+        "Hamstrings",
+        "Lower Back",
+        "Core",
+        "Front Delts",
+        "Forearms"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "ケトルベル",
+      "relatedExistingIds": [
+        "romanian_deadlift"
+      ],
+      "motionDistinction": "ヒンジ反復でケトルベルをスイングする",
+      "decision": "add",
+      "exerciseId": "kettlebell_swing",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ケトルベルスイング",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "gluteus",
+        "hamstrings"
+      ],
+      "secondaryMuscles": [
+        "erectorSpinae",
+        "rectusAbdominis",
+        "obliques",
+        "anteriorDeltoid",
+        "forearms"
+      ]
+    },
+    {
+      "providerClipId": "kettlebell-turkish-get-up",
+      "upstreamName": "Kettlebell Turkish Get-Up",
+      "requestedName": "ターキッシュゲットアップ",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L89",
+      "sourceMuscleGroups": [
+        "Side Delts",
+        "Core",
+        "Glutes",
+        "Quads",
+        "Front Delts",
+        "Obliques",
+        "Triceps"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "ケトルベル",
+      "relatedExistingIds": [
+        "pallof_press"
+      ],
+      "motionDistinction": "ケトルベルを片側で保持して起立・復帰する複合動作",
+      "decision": "add",
+      "exerciseId": "kettlebell_turkish_get_up",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ターキッシュゲットアップ",
+      "category": "肩",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "lateralDeltoid",
+        "rectusAbdominis",
+        "obliques"
+      ],
+      "secondaryMuscles": [
+        "gluteus",
+        "quadriceps",
+        "anteriorDeltoid",
+        "triceps"
+      ]
+    },
+    {
+      "providerClipId": "box-jump",
+      "upstreamName": "Box Jump",
+      "requestedName": "ボックスジャンプ",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L130",
+      "sourceMuscleGroups": [
+        "Quads",
+        "Glutes",
+        "Calves",
+        "Hamstrings",
+        "Core"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "step_up"
+      ],
+      "motionDistinction": "台へ両脚でジャンプ・ステップで降りる。高さは現行記録項目外",
+      "decision": "add",
+      "exerciseId": "box_jump",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ボックスジャンプ",
+      "category": "脚",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "quadriceps",
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "calves",
+        "hamstrings",
+        "rectusAbdominis",
+        "obliques"
+      ]
+    },
+    {
+      "providerClipId": "burpee",
+      "upstreamName": "Burpee",
+      "requestedName": "バーピー（単体）",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L67",
+      "sourceMuscleGroups": [
+        "Quads",
+        "Chest",
+        "Front Delts",
+        "Core",
+        "Triceps",
+        "Glutes",
+        "Calves"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "hyrox_burpee_broad_jump"
+      ],
+      "motionDistinction": "前方への跳躍距離ではなく単体の縦ジャンプ付きバーピー",
+      "decision": "add",
+      "exerciseId": "burpee",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "バーピー（単体）",
+      "category": "有酸素",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "quadriceps"
+      ],
+      "secondaryMuscles": [
+        "pectoralisMajor",
+        "anteriorDeltoid",
+        "rectusAbdominis",
+        "obliques",
+        "triceps",
+        "gluteus",
+        "calves"
+      ]
+    },
+    {
+      "providerClipId": "mountain-climber",
+      "upstreamName": "Mountain Climber",
+      "requestedName": "マウンテンクライマー",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/m_core.py#L65",
+      "sourceMuscleGroups": [
+        "Core",
+        "Hip Flexors",
+        "Front Delts",
+        "Quads"
+      ],
+      "unrepresentedGroups": [
+        "Hip Flexors"
+      ],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "plank",
+        "bird_dog"
+      ],
+      "motionDistinction": "プランク姿勢で交互に膝を引く反復、自重回数",
+      "decision": "add",
+      "exerciseId": "mountain_climber",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "マウンテンクライマー",
+      "category": "腹筋",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "rectusAbdominis",
+        "obliques"
+      ],
+      "secondaryMuscles": [
+        "anteriorDeltoid",
+        "quadriceps"
+      ]
+    },
+    {
+      "providerClipId": "toes-to-bar",
+      "upstreamName": "Toes-to-Bar",
+      "requestedName": "トーズトゥバー",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/m_core.py#L83",
+      "sourceMuscleGroups": [
+        "Core",
+        "Hip Flexors",
+        "Lats",
+        "Forearms"
+      ],
+      "unrepresentedGroups": [
+        "Hip Flexors"
+      ],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "hanging_leg_raise",
+        "hanging_knee_raise"
+      ],
+      "motionDistinction": "足先をバーまで挙上、既存膝/水平脚レイズと異なる",
+      "decision": "add",
+      "exerciseId": "toes_to_bar",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "トーズトゥバー",
+      "category": "腹筋",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "rectusAbdominis",
+        "obliques"
+      ],
+      "secondaryMuscles": [
+        "latissimusDorsi",
+        "forearms"
+      ]
+    },
+    {
+      "providerClipId": "bear-crawl",
+      "upstreamName": "Bear Crawl",
+      "requestedName": "ベアクロール",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/m_core.py#L71",
+      "sourceMuscleGroups": [
+        "Core",
+        "Front Delts",
+        "Quads",
+        "Triceps",
+        "Glutes"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "bird_dog"
+      ],
+      "motionDistinction": "四つ這いの交互移動、上流はその場反復なので時間のみ",
+      "decision": "add",
+      "exerciseId": "bear_crawl",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ベアクロール",
+      "category": "腹筋",
+      "recordType": "cardio",
+      "loadMode": "none",
+      "primaryMuscles": [
+        "rectusAbdominis",
+        "obliques"
+      ],
+      "secondaryMuscles": [
+        "anteriorDeltoid",
+        "quadriceps",
+        "triceps",
+        "gluteus"
+      ]
+    },
+    {
+      "providerClipId": "devil-press",
+      "upstreamName": "Devil Press",
+      "requestedName": "デビルプレス",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L73",
+      "sourceMuscleGroups": [
+        "Front Delts",
+        "Glutes",
+        "Chest",
+        "Hamstrings",
+        "Triceps",
+        "Quads",
+        "Core"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "ダンベル",
+      "relatedExistingIds": [
+        "burpee",
+        "dumbbell_push_press"
+      ],
+      "motionDistinction": "2本のダンベルでバーピーと頭上挙上を結合",
+      "decision": "add",
+      "exerciseId": "devil_press",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "デビルプレス",
+      "category": "肩",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "anteriorDeltoid",
+        "gluteus"
+      ],
+      "secondaryMuscles": [
+        "pectoralisMajor",
+        "hamstrings",
+        "triceps",
+        "quadriceps",
+        "rectusAbdominis",
+        "obliques"
+      ]
+    },
+    {
+      "providerClipId": "barbell-thruster",
+      "upstreamName": "Barbell Thruster",
+      "requestedName": "バーベルスラスター",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L31",
+      "sourceMuscleGroups": [
+        "Quads",
+        "Glutes",
+        "Front Delts",
+        "Triceps",
+        "Side Delts",
+        "Core"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "フリーウェイト",
+      "relatedExistingIds": [
+        "front_squat",
+        "dumbbell_push_press"
+      ],
+      "motionDistinction": "バーベルフロントスクワットと立位頭上プレスの連続動作",
+      "decision": "add",
+      "exerciseId": "barbell_thruster",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "バーベルスラスター",
+      "category": "脚",
+      "recordType": "weightReps",
+      "loadMode": "external",
+      "primaryMuscles": [
+        "quadriceps"
+      ],
+      "secondaryMuscles": [
+        "gluteus",
+        "anteriorDeltoid",
+        "triceps",
+        "lateralDeltoid",
+        "rectusAbdominis",
+        "obliques"
+      ]
+    },
+    {
+      "providerClipId": "jumping-jack",
+      "upstreamName": "Jumping Jack",
+      "requestedName": "ジャンピングジャック",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L119",
+      "sourceMuscleGroups": [
+        "Calves",
+        "Side Delts",
+        "Abductors",
+        "Quads",
+        "Adductors"
+      ],
+      "unrepresentedGroups": [
+        "Abductors"
+      ],
+      "approximateRegionGroups": [],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "jump_rope"
+      ],
+      "motionDistinction": "器具なしで開閉ジャンプを反復",
+      "decision": "add",
+      "exerciseId": "jumping_jack",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "ジャンピングジャック",
+      "category": "有酸素",
+      "recordType": "bodyweightReps",
+      "loadMode": "bodyweight",
+      "primaryMuscles": [
+        "calves"
+      ],
+      "secondaryMuscles": [
+        "lateralDeltoid",
+        "quadriceps",
+        "adductors"
+      ]
+    },
+    {
+      "providerClipId": "shadow-boxing",
+      "upstreamName": "Shadow Boxing",
+      "requestedName": "シャドーボクシング",
+      "source": "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/r_cardio.py#L177",
+      "sourceMuscleGroups": [
+        "Front Delts",
+        "Side Delts",
+        "Triceps",
+        "Core",
+        "Calves",
+        "Obliques"
+      ],
+      "unrepresentedGroups": [],
+      "approximateRegionGroups": [
+        "Core"
+      ],
+      "equipmentLabel": "自重",
+      "relatedExistingIds": [
+        "battle_rope"
+      ],
+      "motionDistinction": "器具なしでジャブ・クロスを繰り返す時間のみの記録",
+      "decision": "add",
+      "exerciseId": "shadow_boxing",
+      "mediaStatus": "pending_visual_review",
+      "mediaEnabled": false,
+      "displayName": "シャドーボクシング",
+      "category": "有酸素",
+      "recordType": "cardio",
+      "loadMode": "none",
+      "primaryMuscles": [
+        "anteriorDeltoid"
+      ],
+      "secondaryMuscles": [
+        "lateralDeltoid",
+        "triceps",
+        "rectusAbdominis",
+        "obliques",
+        "calves"
+      ]
+    }
+  ]
+}

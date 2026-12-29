@@ -8275,4 +8275,2667 @@ const List<Map<String, Object?>> exerciseFormData = [
     "parameters": {},
     "references": ["https://boltfitnesssupply.com/products/undertaker-plate-loaded-standing-shoulder-press"],
   },
+  {
+    "exerciseId": "wide_grip_bench_press",
+    "exerciseName": "ワイドグリップベンチプレス",
+    "englishName": "Wide-Grip Barbell Bench Press",
+    "category": "胸",
+    "aliases": [
+      "ワイドベンチプレス",
+      "ワイドグリップバーベルベンチプレス"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "pectoralisMajor"
+    ],
+    "secondaryMuscles": [
+      "anteriorDeltoid",
+      "triceps"
+    ],
+    "tags": [
+      "胸",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "wide_grip_bench_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "wide_grip_bench_press",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L12"
+    ]
+  },
+  {
+    "exerciseId": "reverse_grip_bench_press",
+    "exerciseName": "リバースグリップベンチプレス",
+    "englishName": "Reverse-Grip Barbell Bench Press",
+    "category": "胸",
+    "aliases": [
+      "逆手ベンチプレス"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "pectoralisMajor"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "anteriorDeltoid"
+    ],
+    "tags": [
+      "胸",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "reverse_grip_bench_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "reverse_grip_bench_press",
+    "gripType": "supinated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L12"
+    ]
+  },
+  {
+    "exerciseId": "barbell_floor_press",
+    "exerciseName": "バーベルフロアプレス",
+    "englishName": "Barbell Floor Press",
+    "category": "胸",
+    "aliases": [],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "triceps",
+      "pectoralisMajor"
+    ],
+    "secondaryMuscles": [
+      "anteriorDeltoid"
+    ],
+    "tags": [
+      "胸",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_floor_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_floor_press",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L24"
+    ]
+  },
+  {
+    "exerciseId": "smith_close_grip_bench_press",
+    "exerciseName": "スミスマシンナローベンチプレス",
+    "englishName": "Smith Machine Close Grip Bench Press",
+    "category": "腕",
+    "aliases": [
+      "スミスナローベンチプレス"
+    ],
+    "equipmentId": "smith_machine",
+    "equipmentLabel": "スミスマシン",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [
+      "pectoralisMajor",
+      "anteriorDeltoid"
+    ],
+    "tags": [
+      "腕",
+      "スミスマシン"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "smith_close_grip_bench_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "smith_close_grip_bench_press",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L19"
+    ]
+  },
+  {
+    "exerciseId": "single_arm_dumbbell_chest_press",
+    "exerciseName": "ワンハンドダンベルチェストプレス",
+    "englishName": "Dumbbell Single Arm Chest Press",
+    "category": "胸",
+    "aliases": [
+      "ワンアームダンベルベンチプレス"
+    ],
+    "equipmentId": "single_dumbbell",
+    "equipmentLabel": "ダンベル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "pectoralisMajor"
+    ],
+    "secondaryMuscles": [
+      "anteriorDeltoid",
+      "triceps",
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "tags": [
+      "胸",
+      "ダンベル"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "single_arm_dumbbell_chest_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "single_arm_dumbbell_chest_press",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L32"
+    ]
+  },
+  {
+    "exerciseId": "cable_bench_press",
+    "exerciseName": "ケーブルベンチプレス",
+    "englishName": "Cable Bench Press",
+    "category": "胸",
+    "aliases": [],
+    "equipmentId": "cable",
+    "equipmentLabel": "ケーブル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "pectoralisMajor"
+    ],
+    "secondaryMuscles": [
+      "anteriorDeltoid",
+      "triceps"
+    ],
+    "tags": [
+      "胸",
+      "ケーブル"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "cable_bench_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "cable_bench_press",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L44"
+    ]
+  },
+  {
+    "exerciseId": "neutral_grip_dumbbell_bench_press",
+    "exerciseName": "ニュートラルグリップダンベルベンチプレス",
+    "englishName": "Neutral-Grip Dumbbell Bench Press",
+    "category": "胸",
+    "aliases": [],
+    "equipmentId": "dumbbell",
+    "equipmentLabel": "ダンベル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "pectoralisMajor"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "anteriorDeltoid"
+    ],
+    "tags": [
+      "胸",
+      "ダンベル"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "neutral_grip_dumbbell_bench_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "neutral_grip_dumbbell_bench_press",
+    "gripType": "neutral",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L30"
+    ]
+  },
+  {
+    "exerciseId": "wide_grip_lat_pulldown",
+    "exerciseName": "ワイドグリップラットプルダウン",
+    "englishName": "Wide-Grip Lat Pulldown",
+    "category": "背中",
+    "aliases": [
+      "ワイドラットプルダウン"
+    ],
+    "equipmentId": "pulldown_machine",
+    "equipmentLabel": "ケーブル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "latissimusDorsi",
+      "trapezius"
+    ],
+    "secondaryMuscles": [
+      "posteriorDeltoid",
+      "biceps"
+    ],
+    "tags": [
+      "背中",
+      "ケーブル"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "wide_grip_lat_pulldown",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "wide_grip_lat_pulldown",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/l_pulls.py#L54"
+    ]
+  },
+  {
+    "exerciseId": "yates_row",
+    "exerciseName": "イエーツロー",
+    "englishName": "Yates Row",
+    "category": "背中",
+    "aliases": [
+      "イェーツロー"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "latissimusDorsi",
+      "trapezius"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "erectorSpinae"
+    ],
+    "tags": [
+      "背中",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "yates_row",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "yates_row",
+    "gripType": "supinated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/k_rows.py#L17"
+    ]
+  },
+  {
+    "exerciseId": "single_arm_landmine_row",
+    "exerciseName": "ランドマインワンハンドロー",
+    "englishName": "Single-Arm Landmine Row",
+    "category": "背中",
+    "aliases": [
+      "ワンハンドランドマインロー"
+    ],
+    "equipmentId": "landmine",
+    "equipmentLabel": "ランドマイン",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "trapezius",
+      "latissimusDorsi"
+    ],
+    "secondaryMuscles": [
+      "posteriorDeltoid",
+      "biceps",
+      "erectorSpinae"
+    ],
+    "tags": [
+      "背中",
+      "ランドマイン"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "single_arm_landmine_row",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "single_arm_landmine_row",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/k_rows.py#L50"
+    ]
+  },
+  {
+    "exerciseId": "smith_bent_over_row",
+    "exerciseName": "スミスマシンベントオーバーロー",
+    "englishName": "Smith Machine Bent-Over Row",
+    "category": "背中",
+    "aliases": [],
+    "equipmentId": "smith_machine",
+    "equipmentLabel": "スミスマシン",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "trapezius",
+      "latissimusDorsi"
+    ],
+    "secondaryMuscles": [
+      "posteriorDeltoid",
+      "biceps",
+      "erectorSpinae"
+    ],
+    "tags": [
+      "背中",
+      "スミスマシン"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "smith_bent_over_row",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "smith_bent_over_row",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/k_rows.py#L21"
+    ]
+  },
+  {
+    "exerciseId": "barbell_pullover",
+    "exerciseName": "バーベルプルオーバー",
+    "englishName": "Barbell Pullover",
+    "category": "背中",
+    "aliases": [],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "latissimusDorsi"
+    ],
+    "secondaryMuscles": [
+      "pectoralisMajor",
+      "triceps"
+    ],
+    "tags": [
+      "背中",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_pullover",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_pullover",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L47"
+    ]
+  },
+  {
+    "exerciseId": "wide_grip_pull_up",
+    "exerciseName": "ワイドグリップチンニング",
+    "englishName": "Wide-Grip Pull-Up",
+    "category": "背中",
+    "aliases": [
+      "ワイド懸垂",
+      "ワイドグリップ懸垂"
+    ],
+    "equipmentId": "pullup_bar",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "latissimusDorsi",
+      "trapezius"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "posteriorDeltoid",
+      "forearms"
+    ],
+    "tags": [
+      "背中",
+      "自重"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "wide_grip_pull_up",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "wide_grip_pull_up",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/l_pulls.py#L23"
+    ]
+  },
+  {
+    "exerciseId": "neutral_grip_pull_up",
+    "exerciseName": "ニュートラルグリップチンニング",
+    "englishName": "Neutral-Grip Pull-Up",
+    "category": "背中",
+    "aliases": [
+      "パラレルグリップ懸垂",
+      "ニュートラルグリップ懸垂"
+    ],
+    "equipmentId": "pullup_bar",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "latissimusDorsi"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "trapezius",
+      "forearms"
+    ],
+    "tags": [
+      "背中",
+      "自重"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "neutral_grip_pull_up",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "neutral_grip_pull_up",
+    "gripType": "neutral",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/l_pulls.py#L23"
+    ]
+  },
+  {
+    "exerciseId": "standing_dumbbell_shoulder_press",
+    "exerciseName": "立位ダンベルショルダープレス",
+    "englishName": "Standing Dumbbell Overhead Press",
+    "category": "肩",
+    "aliases": [
+      "スタンディングダンベルショルダープレス"
+    ],
+    "equipmentId": "dumbbell",
+    "equipmentLabel": "ダンベル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "anteriorDeltoid"
+    ],
+    "secondaryMuscles": [
+      "lateralDeltoid",
+      "triceps",
+      "trapezius"
+    ],
+    "tags": [
+      "肩",
+      "ダンベル"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "standing_dumbbell_shoulder_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "standing_dumbbell_shoulder_press",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/h_press.py#L75"
+    ]
+  },
+  {
+    "exerciseId": "z_press",
+    "exerciseName": "Zプレス",
+    "englishName": "Z Press",
+    "category": "肩",
+    "aliases": [
+      "バーベルZプレス"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "anteriorDeltoid"
+    ],
+    "secondaryMuscles": [
+      "lateralDeltoid",
+      "triceps",
+      "trapezius",
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "tags": [
+      "肩",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "z_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "z_press",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/h_press.py#L69"
+    ]
+  },
+  {
+    "exerciseId": "dumbbell_push_press",
+    "exerciseName": "ダンベルプッシュプレス",
+    "englishName": "Dumbbell Push Press",
+    "category": "肩",
+    "aliases": [],
+    "equipmentId": "dumbbell",
+    "equipmentLabel": "ダンベル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "anteriorDeltoid"
+    ],
+    "secondaryMuscles": [
+      "lateralDeltoid",
+      "triceps",
+      "quadriceps",
+      "gluteus"
+    ],
+    "tags": [
+      "肩",
+      "ダンベル"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "dumbbell_push_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "dumbbell_push_press",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/h_press.py#L88"
+    ]
+  },
+  {
+    "exerciseId": "barbell_front_raise",
+    "exerciseName": "バーベルフロントレイズ",
+    "englishName": "Barbell Front Raise",
+    "category": "肩",
+    "aliases": [],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "anteriorDeltoid"
+    ],
+    "secondaryMuscles": [
+      "lateralDeltoid",
+      "pectoralisMajor"
+    ],
+    "tags": [
+      "肩",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_front_raise",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_front_raise",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/i_raise.py#L46"
+    ]
+  },
+  {
+    "exerciseId": "cuban_press",
+    "exerciseName": "キューバンプレス",
+    "englishName": "Cuban Press",
+    "category": "肩",
+    "aliases": [
+      "バーベルキューバンプレス"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "anteriorDeltoid",
+      "lateralDeltoid"
+    ],
+    "secondaryMuscles": [
+      "posteriorDeltoid",
+      "triceps",
+      "trapezius"
+    ],
+    "tags": [
+      "肩",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "cuban_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "cuban_press",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/i_raise.py#L81"
+    ]
+  },
+  {
+    "exerciseId": "cable_reverse_curl",
+    "exerciseName": "ケーブルリバースカール",
+    "englishName": "Cable Bar Reverse Grip Curl",
+    "category": "腕",
+    "aliases": [],
+    "equipmentId": "cable",
+    "equipmentLabel": "ケーブル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "forearms"
+    ],
+    "secondaryMuscles": [
+      "biceps"
+    ],
+    "tags": [
+      "腕",
+      "ケーブル"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "cable_reverse_curl",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "cable_reverse_curl",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/j_arms.py#L28"
+    ]
+  },
+  {
+    "exerciseId": "ez_bar_reverse_preacher_curl",
+    "exerciseName": "EZバーリバースプリーチャーカール",
+    "englishName": "EZ Bar Reverse Preacher Curl",
+    "category": "腕",
+    "aliases": [
+      "EZバー逆手プリーチャーカール"
+    ],
+    "equipmentId": "ez_bar",
+    "equipmentLabel": "EZバー",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "forearms"
+    ],
+    "secondaryMuscles": [
+      "biceps"
+    ],
+    "tags": [
+      "腕",
+      "EZバー"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "ez_bar_reverse_preacher_curl",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "ez_bar_reverse_preacher_curl",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/j_arms.py#L41"
+    ]
+  },
+  {
+    "exerciseId": "decline_dumbbell_skull_crusher",
+    "exerciseName": "ダンベルトライセプスエクステンション（デクライン）",
+    "englishName": "Dumbbell Decline Skullcrusher",
+    "category": "腕",
+    "aliases": [
+      "デクラインダンベルスカルクラッシャー"
+    ],
+    "equipmentId": "dumbbell",
+    "equipmentLabel": "ダンベル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "tags": [
+      "腕",
+      "ダンベル"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "decline_dumbbell_skull_crusher",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "decline_dumbbell_skull_crusher",
+    "gripType": "neutral",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/f_bench.py#L54"
+    ]
+  },
+  {
+    "exerciseId": "bodyweight_squat",
+    "exerciseName": "自重スクワット",
+    "englishName": "Bodyweight Squat",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "quadriceps",
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "adductors",
+      "hamstrings"
+    ],
+    "tags": [
+      "脚",
+      "自重"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "bodyweight_squat",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "bodyweight_squat",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L21"
+    ]
+  },
+  {
+    "exerciseId": "barbell_pause_squat",
+    "exerciseName": "ポーズスクワット",
+    "englishName": "Pause Squat",
+    "category": "脚",
+    "aliases": [
+      "バーベルポーズスクワット"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "quadriceps",
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "adductors",
+      "erectorSpinae",
+      "hamstrings"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_pause_squat",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_pause_squat",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L23"
+    ]
+  },
+  {
+    "exerciseId": "barbell_box_squat",
+    "exerciseName": "ボックススクワット",
+    "englishName": "Barbell Box Squats",
+    "category": "脚",
+    "aliases": [
+      "バーベルボックススクワット"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "gluteus",
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "adductors",
+      "erectorSpinae"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_box_squat",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_box_squat",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L28"
+    ]
+  },
+  {
+    "exerciseId": "zercher_squat",
+    "exerciseName": "ゼルチャースクワット",
+    "englishName": "Zercher Squat",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "quadriceps",
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "rectusAbdominis",
+      "obliques",
+      "trapezius",
+      "biceps"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "zercher_squat",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "zercher_squat",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L71"
+    ]
+  },
+  {
+    "exerciseId": "sissy_squat",
+    "exerciseName": "シシースクワット",
+    "englishName": "Sissy Squat",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "tags": [
+      "脚",
+      "自重"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "sissy_squat",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "sissy_squat",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/c_legs.py#L73"
+    ]
+  },
+  {
+    "exerciseId": "pistol_squat",
+    "exerciseName": "ピストルスクワット",
+    "englishName": "Pistol Squat",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "quadriceps",
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "adductors"
+    ],
+    "tags": [
+      "脚",
+      "自重"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "pistol_squat",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "pistol_squat",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/b_lunge.py#L72"
+    ]
+  },
+  {
+    "exerciseId": "reverse_hack_squat",
+    "exerciseName": "リバースハックスクワット",
+    "englishName": "Reverse Hack Squat",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "hack_machine",
+    "equipmentLabel": "マシン",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "gluteus",
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "tags": [
+      "脚",
+      "マシン"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "reverse_hack_squat",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "reverse_hack_squat",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/c_legs.py#L68"
+    ]
+  },
+  {
+    "exerciseId": "cossack_squat",
+    "exerciseName": "コサックスクワット",
+    "englishName": "Cossack Squat",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "adductors",
+      "quadriceps",
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "tags": [
+      "脚",
+      "自重"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "cossack_squat",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "cossack_squat",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/b_lunge.py#L84"
+    ]
+  },
+  {
+    "exerciseId": "deficit_deadlift",
+    "exerciseName": "デフィシットデッドリフト",
+    "englishName": "Deficit Deadlift",
+    "category": "背中",
+    "aliases": [],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "gluteus",
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "erectorSpinae",
+      "quadriceps",
+      "trapezius",
+      "forearms"
+    ],
+    "tags": [
+      "背中",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "deficit_deadlift",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "deficit_deadlift",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L13"
+    ]
+  },
+  {
+    "exerciseId": "barbell_stiff_leg_deadlift",
+    "exerciseName": "スティッフレッグデッドリフト",
+    "englishName": "Barbell Stiff Leg Deadlifts",
+    "category": "脚",
+    "aliases": [
+      "バーベルスティッフレッグデッドリフト"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "hamstrings",
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "erectorSpinae",
+      "adductors",
+      "forearms",
+      "trapezius"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_stiff_leg_deadlift",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_stiff_leg_deadlift",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L20"
+    ]
+  },
+  {
+    "exerciseId": "barbell_reverse_lunge",
+    "exerciseName": "バーベルリバースランジ",
+    "englishName": "Barbell Reverse Lunge",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "quadriceps",
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "adductors",
+      "calves"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_reverse_lunge",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_reverse_lunge",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/b_lunge.py#L20"
+    ]
+  },
+  {
+    "exerciseId": "dumbbell_lateral_lunge",
+    "exerciseName": "ダンベルサイドランジ",
+    "englishName": "Dumbbell Lateral Lunge",
+    "category": "脚",
+    "aliases": [
+      "ゴブレットダンベルサイドランジ"
+    ],
+    "equipmentId": "dumbbell",
+    "equipmentLabel": "ダンベル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "adductors",
+      "gluteus",
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "tags": [
+      "脚",
+      "ダンベル"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "dumbbell_lateral_lunge",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "dumbbell_lateral_lunge",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/b_lunge.py#L82"
+    ]
+  },
+  {
+    "exerciseId": "b_stance_hip_thrust",
+    "exerciseName": "Bスタンスヒップスラスト",
+    "englishName": "B-Stance Hip Thrust",
+    "category": "脚",
+    "aliases": [
+      "バーベルBスタンスヒップスラスト"
+    ],
+    "equipmentId": "barbell_bench",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "quadriceps",
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "b_stance_hip_thrust",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "b_stance_hip_thrust",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L103"
+    ]
+  },
+  {
+    "exerciseId": "single_leg_glute_bridge",
+    "exerciseName": "シングルレッググルートブリッジ",
+    "englishName": "Single Leg Glute Bridge",
+    "category": "脚",
+    "aliases": [
+      "片脚グルートブリッジ"
+    ],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "tags": [
+      "脚",
+      "自重"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "single_leg_glute_bridge",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "single_leg_glute_bridge",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L95"
+    ]
+  },
+  {
+    "exerciseId": "tibialis_raise",
+    "exerciseName": "ティビアリスレイズ",
+    "englishName": "Tibialis Raise",
+    "category": "脚",
+    "aliases": [
+      "チビアリスレイズ",
+      "前脛骨筋レイズ"
+    ],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "calves"
+    ],
+    "secondaryMuscles": [],
+    "tags": [
+      "脚",
+      "自重"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "tibialis_raise",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "tibialis_raise",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/e_glutes.py#L122"
+    ]
+  },
+  {
+    "exerciseId": "power_clean",
+    "exerciseName": "パワークリーン",
+    "englishName": "Power Clean - no overhead press",
+    "category": "脚",
+    "aliases": [
+      "バーベルパワークリーン"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "gluteus",
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "trapezius",
+      "anteriorDeltoid",
+      "calves",
+      "erectorSpinae"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "power_clean",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "power_clean",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L31"
+    ]
+  },
+  {
+    "exerciseId": "hang_clean",
+    "exerciseName": "ハングクリーン",
+    "englishName": "Hang Clean",
+    "category": "脚",
+    "aliases": [
+      "バーベルハングクリーン"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "gluteus",
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "trapezius",
+      "anteriorDeltoid",
+      "calves",
+      "erectorSpinae"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "hang_clean",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "hang_clean",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L33"
+    ]
+  },
+  {
+    "exerciseId": "barbell_clean_and_jerk",
+    "exerciseName": "クリーン＆ジャーク",
+    "englishName": "Barbell Clean and Jerk",
+    "category": "脚",
+    "aliases": [
+      "バーベルクリーン＆ジャーク",
+      "クリーンアンドジャーク"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "gluteus",
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "trapezius",
+      "anteriorDeltoid",
+      "calves",
+      "erectorSpinae",
+      "triceps",
+      "lateralDeltoid"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_clean_and_jerk",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_clean_and_jerk",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L37"
+    ]
+  },
+  {
+    "exerciseId": "barbell_snatch",
+    "exerciseName": "バーベルスナッチ",
+    "englishName": "Barbell Snatch",
+    "category": "脚",
+    "aliases": [
+      "スナッチ"
+    ],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "gluteus",
+      "trapezius"
+    ],
+    "secondaryMuscles": [
+      "quadriceps",
+      "hamstrings",
+      "lateralDeltoid",
+      "anteriorDeltoid",
+      "calves",
+      "erectorSpinae"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_snatch",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_snatch",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L45"
+    ]
+  },
+  {
+    "exerciseId": "kettlebell_swing",
+    "exerciseName": "ケトルベルスイング",
+    "englishName": "Kettlebell Swing",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "kettlebell",
+    "equipmentLabel": "ケトルベル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "gluteus",
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "erectorSpinae",
+      "rectusAbdominis",
+      "obliques",
+      "anteriorDeltoid",
+      "forearms"
+    ],
+    "tags": [
+      "脚",
+      "ケトルベル",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "kettlebell_swing",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "kettlebell_swing",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/d_hinge.py#L55"
+    ]
+  },
+  {
+    "exerciseId": "kettlebell_turkish_get_up",
+    "exerciseName": "ターキッシュゲットアップ",
+    "englishName": "Kettlebell Turkish Get-Up",
+    "category": "肩",
+    "aliases": [
+      "ケトルベルターキッシュゲットアップ"
+    ],
+    "equipmentId": "kettlebell",
+    "equipmentLabel": "ケトルベル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "lateralDeltoid",
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "secondaryMuscles": [
+      "gluteus",
+      "quadriceps",
+      "anteriorDeltoid",
+      "triceps"
+    ],
+    "tags": [
+      "肩",
+      "ケトルベル",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "kettlebell_turkish_get_up",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "kettlebell_turkish_get_up",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L89"
+    ]
+  },
+  {
+    "exerciseId": "box_jump",
+    "exerciseName": "ボックスジャンプ",
+    "englishName": "Box Jump",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "box",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "quadriceps",
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "calves",
+      "hamstrings",
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "tags": [
+      "脚",
+      "自重",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "box_jump",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "box_jump",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L130"
+    ]
+  },
+  {
+    "exerciseId": "burpee",
+    "exerciseName": "バーピー（単体）",
+    "englishName": "Burpee",
+    "category": "有酸素",
+    "aliases": [
+      "バーピー"
+    ],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "pectoralisMajor",
+      "anteriorDeltoid",
+      "rectusAbdominis",
+      "obliques",
+      "triceps",
+      "gluteus",
+      "calves"
+    ],
+    "tags": [
+      "有酸素",
+      "自重",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "burpee",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "burpee",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L67"
+    ]
+  },
+  {
+    "exerciseId": "mountain_climber",
+    "exerciseName": "マウンテンクライマー",
+    "englishName": "Mountain Climber",
+    "category": "腹筋",
+    "aliases": [],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "secondaryMuscles": [
+      "anteriorDeltoid",
+      "quadriceps"
+    ],
+    "tags": [
+      "腹筋",
+      "自重",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "mountain_climber",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "mountain_climber",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/m_core.py#L65"
+    ]
+  },
+  {
+    "exerciseId": "toes_to_bar",
+    "exerciseName": "トーズトゥバー",
+    "englishName": "Toes-to-Bar",
+    "category": "腹筋",
+    "aliases": [
+      "トーズトゥーバー"
+    ],
+    "equipmentId": "pullup_bar",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "secondaryMuscles": [
+      "latissimusDorsi",
+      "forearms"
+    ],
+    "tags": [
+      "腹筋",
+      "自重",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "toes_to_bar",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "toes_to_bar",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/m_core.py#L83"
+    ]
+  },
+  {
+    "exerciseId": "bear_crawl",
+    "exerciseName": "ベアクロール",
+    "englishName": "Bear Crawl",
+    "category": "腹筋",
+    "aliases": [],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "cardio",
+    "loadMode": "none",
+    "primaryMuscles": [
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "secondaryMuscles": [
+      "anteriorDeltoid",
+      "quadriceps",
+      "triceps",
+      "gluteus"
+    ],
+    "tags": [
+      "腹筋",
+      "自重",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "bear_crawl",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "bear_crawl",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "recordFields": [
+      "duration"
+    ],
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/m_core.py#L71"
+    ]
+  },
+  {
+    "exerciseId": "devil_press",
+    "exerciseName": "デビルプレス",
+    "englishName": "Devil Press",
+    "category": "肩",
+    "aliases": [],
+    "equipmentId": "dumbbell",
+    "equipmentLabel": "ダンベル",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "anteriorDeltoid",
+      "gluteus"
+    ],
+    "secondaryMuscles": [
+      "pectoralisMajor",
+      "hamstrings",
+      "triceps",
+      "quadriceps",
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "tags": [
+      "肩",
+      "ダンベル",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "devil_press",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "devil_press",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L73"
+    ]
+  },
+  {
+    "exerciseId": "barbell_thruster",
+    "exerciseName": "バーベルスラスター",
+    "englishName": "Barbell Thruster",
+    "category": "脚",
+    "aliases": [],
+    "equipmentId": "barbell",
+    "equipmentLabel": "フリーウェイト",
+    "recordType": "weightReps",
+    "loadMode": "external",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "gluteus",
+      "anteriorDeltoid",
+      "triceps",
+      "lateralDeltoid",
+      "rectusAbdominis",
+      "obliques"
+    ],
+    "tags": [
+      "脚",
+      "フリーウェイト",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "barbell_thruster",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "barbell_thruster",
+    "gripType": "pronated",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/a_squat.py#L31"
+    ]
+  },
+  {
+    "exerciseId": "jumping_jack",
+    "exerciseName": "ジャンピングジャック",
+    "englishName": "Jumping Jack",
+    "category": "有酸素",
+    "aliases": [],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "bodyweightReps",
+    "loadMode": "bodyweight",
+    "primaryMuscles": [
+      "calves"
+    ],
+    "secondaryMuscles": [
+      "lateralDeltoid",
+      "quadriceps",
+      "adductors"
+    ],
+    "tags": [
+      "有酸素",
+      "自重",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "jumping_jack",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "jumping_jack",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/n_power.py#L119"
+    ]
+  },
+  {
+    "exerciseId": "shadow_boxing",
+    "exerciseName": "シャドーボクシング",
+    "englishName": "Shadow Boxing",
+    "category": "有酸素",
+    "aliases": [],
+    "equipmentId": "bodyweight",
+    "equipmentLabel": "自重",
+    "recordType": "cardio",
+    "loadMode": "none",
+    "primaryMuscles": [
+      "anteriorDeltoid"
+    ],
+    "secondaryMuscles": [
+      "lateralDeltoid",
+      "triceps",
+      "rectusAbdominis",
+      "obliques",
+      "calves"
+    ],
+    "tags": [
+      "有酸素",
+      "自重",
+      "全身"
+    ],
+    "distanceUnit": "km",
+    "movementVariant": "shadow_boxing",
+    "status": "planned",
+    "assetPath": null,
+    "modelId": "mpfb-athlete-v1",
+    "animationId": "shadow_boxing",
+    "gripType": "unspecified",
+    "cameraPreset": "studio_oblique",
+    "cameraAngle": [
+      2.8,
+      2.5,
+      3.4
+    ],
+    "cameraTarget": [
+      0,
+      0.95,
+      0
+    ],
+    "cameraScale": 1.35,
+    "cameraDistance": 5.06,
+    "animationSpeed": 1,
+    "rangeOfMotion": 1,
+    "parameters": {},
+    "recordFields": [
+      "duration"
+    ],
+    "references": [
+      "https://github.com/cihataykas/talktofit-3d-exercises/blob/61230a8e997d0199d31db7978fc77ba22f13c1dd/motions/sets/r_cardio.py#L177"
+    ]
+  },
 ];
