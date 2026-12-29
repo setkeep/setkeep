@@ -23,6 +23,7 @@ dependencies:
   image_picker: ^1.2.3
   mobile_scanner: ^7.4.2
   video_player: ^2.14.0
+  webview_flutter: 4.14.1
   google_mobile_ads: ^9.1.0
 
 dev_dependencies:
@@ -60,6 +61,7 @@ flutter:
     - assets/brand/setkeep_splash_mark.png
     - assets/brand/setkeep_share_lockup.png
     - assets/brand/setkeep_splash_lockup_source.png
+    - assets/talktofit_preview/
     - assets/vital_videos/
     - assets/vital_thumbnails/
     - assets/exercise_videos/smith_bench_press_v1.mp4

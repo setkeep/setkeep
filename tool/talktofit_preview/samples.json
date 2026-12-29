@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "tag": "v2.2.4",
+  "commit": "61230a8e997d0199d31db7978fc77ba22f13c1dd",
+  "samples": [
+    {
+      "exerciseId": "bench_press",
+      "clipId": "barbell-bench-press",
+      "exerciseName": "ベンチプレス",
+      "existingGuide": "vital"
+    },
+    {
+      "exerciseId": "wall_sit",
+      "clipId": "wall-sit",
+      "exerciseName": "ウォールシット",
+      "existingGuide": "setkeep"
+    },
+    {
+      "exerciseId": "plate_loaded_bench_press",
+      "clipId": "lever-lying-chest-press-plate-loaded",
+      "exerciseName": "プレートロードベンチプレス",
+      "existingGuide": "none"
+    }
+  ]
+}

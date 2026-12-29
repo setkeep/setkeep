@@ -44,6 +44,7 @@ import 'trainer/trainer_repository.dart';
 import 'exercise_form_catalog.dart';
 import 'exercise_media.dart';
 import 'exercise_media_form_view.dart';
+import 'talktofit_preview.dart';
 import 'exercise_list_thumbnail.dart';
 import 'body_tab_colors.dart';
 import 'design/app_colors.dart';
@@ -10169,6 +10170,15 @@ class ExerciseMuscleDetailPage extends StatelessWidget {
             )
           else
             _muscleTargetGuide(scores),
+          if (talkToFitPreviewEnabled)
+            TalkToFitPreviewButton(
+              key: ValueKey('talktofit-${exercise.identity}'),
+              exerciseId: exercise.exerciseId,
+              exerciseTitle: exerciseDisplayName(
+                exercise.name,
+                exerciseId: exercise.exerciseId,
+              ),
+            ),
           const SizedBox(height: 18),
           const Text(
             '主に使う筋肉',
